@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chip Policy Shock Map</title>
+<meta name="description" content="Interactive 3D view of US-China AI/chip policy events against AI-chip stock prices (2018-present).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light;
+  --bg:#f4f3ef; --surface-1:#fcfcfb; --surface-2:#f0efec; --border:#e2e0da;
+  --text-primary:#0b0b0b; --text-secondary:#52514e; --text-muted:#7c7a74;
+  --grid:#e4e2dc; --price:#3b3a37; --stem:#b9b6ae; --accent:#2a78d6;
+  --pos:#2a78d6; --neg:#e34948;
+  --c1:#2a78d6; --c2:#eb6834; --c3:#1baf7a; --c4:#eda100; --c5:#e87ba4; --c6:#008300; --c7:#4a3aa7;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --bg:#111110; --surface-1:#1a1a19; --surface-2:#242422; --border:#33322f;
+    --text-primary:#ffffff; --text-secondary:#c3c2b7; --text-muted:#8f8d85;
+    --grid:#2e2d2a; --price:#e8e6df; --stem:#5a5853; --accent:#3987e5;
+    --pos:#3987e5; --neg:#e66767;
+    --c1:#3987e5; --c2:#d95926; --c3:#199e70; --c4:#c98500; --c5:#d55181; --c6:#008300; --c7:#9085e9;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#111110; --surface-1:#1a1a19; --surface-2:#242422; --border:#33322f;
+  --text-primary:#ffffff; --text-secondary:#c3c2b7; --text-muted:#8f8d85;
+  --grid:#2e2d2a; --price:#e8e6df; --stem:#5a5853; --accent:#3987e5;
+  --pos:#3987e5; --neg:#e66767;
+  --c1:#3987e5; --c2:#d95926; --c3:#199e70; --c4:#c98500; --c5:#d55181; --c6:#008300; --c7:#9085e9;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text-primary);font:14px/1.5 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:1320px;margin:0 auto;padding:24px 16px 48px}
+header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:16px}
+h1{font-size:22px;font-weight:700;margin:0 0 4px;letter-spacing:-.01em}
+.sub{color:var(--text-secondary);margin:0;max-width:760px}
+.icon-btn{border:1px solid var(--border);background:var(--surface-1);color:var(--text-secondary);border-radius:8px;padding:6px 10px;cursor:pointer;font:inherit;white-space:nowrap}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px}
+.filters{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-end;padding:14px 16px;margin-bottom:16px}
+.f{display:flex;flex-direction:column;gap:4px}
+.f>label,.f>.lbl{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted)}
+select,input[type=date]{font:inherit;color:var(--text-primary);background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:6px 8px;min-height:34px}
+.seg{display:flex;flex-wrap:wrap;gap:4px}
+.seg button,.chip{font:inherit;font-size:13px;border:1px solid var(--border);background:var(--surface-2);color:var(--text-secondary);border-radius:999px;padding:5px 11px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px}
+.chip .sw{width:10px;height:10px;border-radius:50%;background:var(--sw)}
+.chip[aria-pressed=false]{opacity:.45;text-decoration:line-through}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.tile{padding:12px 16px}
+.tile .k{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted)}
+.tile .v{font-size:24px;font-weight:700;letter-spacing:-.01em;margin-top:2px;font-variant-numeric:tabular-nums}
+.tile .d{font-size:12px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;margin-bottom:16px}
+.plot3d{height:640px;padding:4px}
+#plot3d{width:100%;height:100%}
+.side{padding:16px;display:flex;flex-direction:column;gap:10px;max-height:648px;overflow:auto}
+.side h2,.panel h2{font-size:13px;font-weight:600;margin:0;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.06em}
+.ev-date{font-size:12px;color:var(--text-muted)}
+.ev-name{font-size:17px;font-weight:700;line-height:1.3}
+.ev-cat{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--text-secondary)}
+.ev-cat .sw{width:10px;height:10px;border-radius:50%}
+.ev-desc{color:var(--text-primary);margin:0}
+.ev-src{font-size:12px;color:var(--text-muted)}
+.rets{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.rets div{background:var(--surface-2);border-radius:8px;padding:8px}
+.rets .k{font-size:11px;color:var(--text-muted)}
+.rets .v{font-weight:700;font-variant-numeric:tabular-nums}
+.hint{color:var(--text-muted);font-size:13px}
+.panel{padding:16px;margin-bottom:16px}
+.panel .note{color:var(--text-muted);font-size:12px;margin:4px 0 0}
+#strip{width:100%;height:340px}
+.tbl-wrap{overflow:auto;max-height:480px;margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{position:sticky;top:0;background:var(--surface-1);text-align:left;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);padding:8px;border-bottom:1px solid var(--border);cursor:pointer;user-select:none;white-space:nowrap}
+td{padding:8px;border-bottom:1px solid var(--border);vertical-align:top}
+td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th.num{text-align:right}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:var(--surface-2)}
+tbody tr.sel{background:var(--surface-2);box-shadow:inset 3px 0 0 var(--accent)}
+.neg{color:var(--neg)} .pos{color:var(--pos)}
+footer{color:var(--text-muted);font-size:12px}
+footer p{margin:6px 0}
+@media (max-width:960px){
+  .main{grid-template-columns:1fr}
+  .side{max-height:none}
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .plot3d{height:480px}
+}
+@media (max-width:520px){
+  header{flex-direction:column}
+  .tile .v{font-size:20px}
+  .col-cat{display:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Chip Policy Shock Map</h1>
+      <p class="sub">How AI-chip stocks move around US&ndash;China export controls, tariffs, diplomacy and product launches, 2018&ndash;present. Drag to rotate the 3D view; click an event marker or table row for details.</p>
+    </div>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Toggle color theme">Theme: auto</button>
+  </header>
+
+  <section class="card filters" aria-label="Filters">
+    <div class="f">
+      <label for="company">Company</label>
+      <select id="company"></select>
+    </div>
+    <div class="f">
+      <span class="lbl">Date range</span>
+      <div class="seg" id="presets"></div>
+    </div>
+    <div class="f">
+      <label for="from">From</label>
+      <input type="date" id="from">
+    </div>
+    <div class="f">
+      <label for="to">To</label>
+      <input type="date" id="to">
+    </div>
+    <div class="f">
+      <span class="lbl">Event axis</span>
+      <div class="seg" id="ymode">
+        <button type="button" data-v="lanes" aria-pressed="true">By category</button>
+        <button type="button" data-v="impact" aria-pressed="false">By 5-day reaction</button>
+      </div>
+    </div>
+    <div class="f">
+      <span class="lbl">Price scale</span>
+      <div class="seg" id="scale">
+        <button type="button" data-v="linear" aria-pressed="true">Linear</button>
+        <button type="button" data-v="log" aria-pressed="false">Log</button>
+      </div>
+    </div>
+    <div class="f" style="flex-basis:100%">
+      <span class="lbl">Event categories</span>
+      <div class="chips" id="cats"></div>
+    </div>
+  </section>
+
+  <section class="tiles" aria-label="Summary">
+    <div class="card tile"><div class="k" id="t1k">Close</div><div class="v" id="t1v">&ndash;</div><div class="d" id="t1d"></div></div>
+    <div class="card tile"><div class="k">Change in range</div><div class="v" id="t2v">&ndash;</div><div class="d" id="t2d"></div></div>
+    <div class="card tile"><div class="k">Events in range</div><div class="v" id="t3v">&ndash;</div><div class="d" id="t3d"></div></div>
+    <div class="card tile"><div class="k">Biggest 5-day drop</div><div class="v" id="t4v">&ndash;</div><div class="d" id="t4d"></div></div>
+  </section>
+
+  <section class="main">
+    <div class="card plot3d"><div id="plot3d" role="img" aria-label="3D chart of date, stock price and policy events"></div></div>
+    <aside class="card side" id="detail" aria-live="polite">
+      <h2>Event detail</h2>
+      <p class="hint">Click a marker in the 3D chart or a row in the table below.</p>
+    </aside>
+  </section>
+
+  <section class="card panel">
+    <h2>Reaction by event type</h2>
+    <p class="note">Each dot is one event: the stock's return from the close before the event to 5 trading days later (captures after-hours announcements). The tick marks the category median. A historical event study, not a forecast.</p>
+    <div id="strip"></div>
+  </section>
+
+  <section class="card panel">
+    <h2>Event table</h2>
+    <div class="tbl-wrap">
+      <table id="tbl">
+        <thead><tr>
+          <th data-k="date">Date</th>
+          <th data-k="event">Event</th>
+          <th data-k="category" class="col-cat">Category</th>
+          <th data-k="price" class="num">Close</th>
+          <th data-k="r1" class="num">1-day</th>
+          <th data-k="r5" class="num">5-day</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    <p><strong>Data.</strong> Prices: daily split-adjusted closes (Yahoo Finance). Events: curated from Reuters, Bloomberg, NYT, FT, CNBC and official BIS / USTR / MOFCOM / SAMR / Nvidia releases &mdash; see <code>data/us_china_ai_chip_events.xlsx</code>. Dates are the day an event occurred or was first reported; returns use the first trading day on or after that date.</p>
+    <p>Educational project; not investment advice. <span id="gen"></span></p>
+  </footer>
+</div>
+
+<script src="vendor/plotly.min.js"></script>
+<script src="data/dashboard_data.js"></script>
+<script>
+(() => {
+  const D = window.DASHBOARD_DATA;
+  const CATS = [
+    "US Export Control",
+    "US Tariffs & Industrial Policy",
+    "China Action",
+    "Diplomacy",
+    "Nvidia Product",
+    "Nvidia Market & Corporate",
+    "AI Industry",
+  ];
+  const tickers = Object.keys(D.companies);
+  const state = {
+    ticker: tickers[0], from: null, to: null, ymode: "lanes", scale: "linear",
+    cats: new Set(CATS), selected: null, sortK: "date", sortDir: 1, preset: "all",
+  };
+  const $ = (id) => document.getElementById(id);
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const catColor = (c) => css("--c" + (CATS.indexOf(c) + 1));
+  const fmtDate = (s) => { const [y, m, d] = s.split("-"); return `${+m}/${+d}/${y}`; };
+  const pct = (r) => (r == null ? "–" : (r >= 0 ? "+" : "−") + Math.abs(r * 100).toFixed(1) + "%");
+  const money = (v) => "$" + (v >= 100 ? v.toFixed(2) : v.toFixed(2));
+  const cls = (r) => (r == null ? "" : r < 0 ? "neg" : "pos");
+
+  // ---------- event statistics per company ----------
+  function lowerBound(arr, x) { let lo = 0, hi = arr.length; while (lo < hi) { const m = (lo + hi) >> 1; arr[m] < x ? lo = m + 1 : hi = m; } return lo; }
+  function eventStats(tk) {
+    const c = D.companies[tk];
+    return D.events.map((e, idx) => {
+      const i = lowerBound(c.dates, e.date);
+      const o = { ...e, idx, price: null, r1: null, r5: null, tradeDate: null };
+      if (i >= c.dates.length || i === 0) return o;
+      const prev = c.close[i - 1];
+      o.tradeDate = c.dates[i];
+      o.price = c.close[i];
+      o.r1 = c.close[i] / prev - 1;
+      if (i + 4 < c.close.length) o.r5 = c.close[i + 4] / prev - 1;
+      return o;
+    });
+  }
+  let EV = eventStats(state.ticker);
+
+  // ---------- controls ----------
+  const compSel = $("company");
+  tickers.forEach((t) => { const o = document.createElement("option"); o.value = t; o.textContent = `${D.companies[t].name} (${t})`; compSel.appendChild(o); });
+  compSel.onchange = () => { state.ticker = compSel.value; EV = eventStats(state.ticker); state.selected = null; applyPreset(state.preset); };
+
+  const PRESETS = [
+    ["all", "All"],
+    ["tw", "Trade war 2018–20", "2018-01-01", "2020-12-31"],
+    ["ec", "Export-control era", "2022-08-01", null],
+    ["t2", "2025–present", "2025-01-01", null],
+    ["1y", "Last 12 mo"],
+  ];
+  const presetBox = $("presets");
+  PRESETS.forEach(([k, label]) => {
+    const b = document.createElement("button"); b.type = "button"; b.dataset.v = k; b.textContent = label;
+    b.onclick = () => applyPreset(k); presetBox.appendChild(b);
+  });
+  function applyPreset(k) {
+    const c = D.companies[state.ticker]; const first = c.dates[0], last = c.dates[c.dates.length - 1];
+    state.preset = k;
+    if (k === "1y") { const d = new Date(last); d.setFullYear(d.getFullYear() - 1); state.from = d.toISOString().slice(0, 10); state.to = last; }
+    else { const p = PRESETS.find((x) => x[0] === k) || PRESETS[0]; state.from = p[2] || first; state.to = p[3] || last; }
+    if (state.from < first) state.from = first;
+    $("from").value = state.from; $("to").value = state.to;
+    [...presetBox.children].forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === k));
+    render();
+  }
+  $("from").onchange = $("to").onchange = () => {
+    state.from = $("from").value || state.from; state.to = $("to").value || state.to;
+    if (state.from > state.to) [state.from, state.to] = [state.to, state.from];
+    state.preset = "custom"; [...presetBox.children].forEach((b) => b.setAttribute("aria-pressed", false));
+    render();
+  };
+  function segToggle(id, key) {
+    const box = $(id);
+    box.querySelectorAll("button").forEach((b) => b.onclick = () => {
+      state[key] = b.dataset.v; box.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b)); render();
+    });
+  }
+  segToggle("ymode", "ymode"); segToggle("scale", "scale");
+
+  const catBox = $("cats");
+  CATS.forEach((c) => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.setAttribute("aria-pressed", true);
+    const sw = document.createElement("span"); sw.className = "sw"; b.appendChild(sw);
+    b.appendChild(document.createTextNode(c));
+    b.onclick = () => { state.cats.has(c) ? state.cats.delete(c) : state.cats.add(c); b.setAttribute("aria-pressed", state.cats.has(c)); render(); };
+    b._cat = c; catBox.appendChild(b);
+  });
+  function paintChips() { [...catBox.children].forEach((b) => b.style.setProperty("--sw", catColor(b._cat))); }
+
+  // theme toggle
+  const themeBtn = $("themeBtn"); const modes = ["auto", "light", "dark"]; let mode = "auto";
+  themeBtn.onclick = () => {
+    mode = modes[(modes.indexOf(mode) + 1) % 3];
+    if (mode === "auto") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", mode);
+    themeBtn.textContent = "Theme: " + mode; render();
+  };
+  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => render());
+
+  // ---------- render ----------
+  function visibleEvents() {
+    return EV.filter((e) => e.price != null && e.date >= state.from && e.date <= state.to && state.cats.has(e.category));
+  }
+  function yOf(e) { return state.ymode === "lanes" ? CATS.indexOf(e.category) + 1 : (e.r5 == null ? 0 : e.r5 * 100); }
+
+  function render() {
+    paintChips();
+    const c = D.companies[state.ticker];
+    const i0 = lowerBound(c.dates, state.from), i1 = Math.min(lowerBound(c.dates, state.to + "~"), c.dates.length) - 1;
+    const xs = c.dates.slice(i0, i1 + 1), zs = c.close.slice(i0, i1 + 1);
+    const evs = visibleEvents();
+    renderTiles(c, xs, zs, evs);
+    render3d(c, xs, zs, evs);
+    renderStrip(evs);
+    renderTable(evs);
+    renderDetail();
+    $("gen").textContent = `Data bundled ${D.generated}; prices through ${fmtDate(c.dates[c.dates.length - 1])}.`;
+  }
+
+  function renderTiles(c, xs, zs, evs) {
+    if (!zs.length) return;
+    $("t1k").textContent = `${state.ticker} close`;
+    $("t1v").textContent = money(zs[zs.length - 1]); $("t1d").textContent = "as of " + fmtDate(xs[xs.length - 1]);
+    const ch = zs[zs.length - 1] / zs[0] - 1;
+    $("t2v").textContent = pct(ch); $("t2v").className = "v " + cls(ch); $("t2d").textContent = `${fmtDate(xs[0])} → ${fmtDate(xs[xs.length - 1])}`;
+    $("t3v").textContent = evs.length;
+    const nCats = new Set(evs.map((e) => e.category)).size; $("t3d").textContent = `across ${nCats} categor${nCats === 1 ? "y" : "ies"}`;
+    const withR = evs.filter((e) => e.r5 != null);
+    if (withR.length) {
+      const w = withR.reduce((a, b) => (b.r5 < a.r5 ? b : a));
+      $("t4v").textContent = pct(w.r5); $("t4v").className = "v " + cls(w.r5); $("t4d").textContent = `${fmtDate(w.date)} · ${w.event}`;
+    } else { $("t4v").textContent = "–"; $("t4v").className = "v"; $("t4d").textContent = ""; }
+  }
+
+  function axisStyle(title) {
+    return {
+      title: { text: title, font: { size: 12, color: css("--text-secondary") } },
+      gridcolor: css("--grid"), zerolinecolor: css("--stem"), linecolor: css("--border"),
+      tickfont: { size: 11, color: css("--text-secondary") }, backgroundcolor: "rgba(0,0,0,0)", showbackground: false,
+      showspikes: true, spikecolor: css("--text-muted"), spikethickness: 1,
+    };
+  }
+
+  function render3d(c, xs, zs, evs) {
+    const surface = css("--surface-1");
+    const traces = [];
+    traces.push({
+      type: "scatter3d", mode: "lines", name: `${state.ticker} close`,
+      x: xs, y: xs.map(() => 0), z: zs,
+      line: { color: css("--price"), width: 4 },
+      hovertemplate: "<b>$%{z:.2f}</b><br>%{x|%b %-d, %Y}<extra>" + state.ticker + "</extra>",
+    });
+    // stems connecting each event to the price path
+    const sx = [], sy = [], sz = [];
+    evs.forEach((e) => { sx.push(e.tradeDate, e.tradeDate, null); sy.push(0, yOf(e), null); sz.push(e.price, e.price, null); });
+    traces.push({ type: "scatter3d", mode: "lines", x: sx, y: sy, z: sz, line: { color: css("--stem"), width: 2 }, hoverinfo: "skip", showlegend: false });
+    // event markers by category (fixed color order)
+    CATS.forEach((cat) => {
+      const es = evs.filter((e) => e.category === cat);
+      if (!es.length) return;
+      traces.push({
+        type: "scatter3d", mode: "markers", name: cat,
+        x: es.map((e) => e.tradeDate), y: es.map(yOf), z: es.map((e) => e.price),
+        customdata: es.map((e) => [e.event, fmtDate(e.date), pct(e.r1), pct(e.r5), e.idx]),
+        marker: { size: es.map((e) => 6 + Math.min(Math.abs(e.r5 || 0) * 100, 18) * 0.6), color: catColor(cat), opacity: 0.95, line: { color: surface, width: 1 } },
+        hovertemplate: "<b>%{customdata[0]}</b><br>%{customdata[1]} · $%{z:.2f}<br>1-day %{customdata[2]} · 5-day %{customdata[3]}<extra>" + cat + "</extra>",
+      });
+    });
+    const sel = evs.find((e) => e.idx === state.selected);
+    if (sel) traces.push({
+      type: "scatter3d", mode: "markers", x: [sel.tradeDate], y: [yOf(sel)], z: [sel.price], showlegend: false, hoverinfo: "skip",
+      marker: { size: 16, color: "rgba(0,0,0,0)", line: { color: css("--text-primary"), width: 3 } },
+    });
+
+    const yaxis = state.ymode === "lanes"
+      ? { ...axisStyle(""), tickvals: [0, ...CATS.map((_, i) => i + 1)], ticktext: [state.ticker + " price", ...CATS], range: [-0.3, CATS.length + 0.3] }
+      : { ...axisStyle("5-day reaction (%)"), ticksuffix: "%", zeroline: true };
+    const layout = {
+      paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)",
+      font: { family: "Inter, system-ui, sans-serif", color: css("--text-primary") },
+      margin: { l: 0, r: 0, t: 0, b: 0 },
+      showlegend: false, // the category chips above act as the legend
+      hoverlabel: { bgcolor: surface, bordercolor: css("--border"), font: { color: css("--text-primary"), size: 12 } },
+      uirevision: state.ymode + state.ticker,
+      scene: {
+        xaxis: { ...axisStyle("Date"), type: "date" },
+        yaxis,
+        zaxis: { ...axisStyle(`${state.ticker} close (USD)`), type: state.scale, tickprefix: "$" },
+        aspectmode: "manual", aspectratio: { x: 2.2, y: 1.1, z: 0.9 },
+        camera: { eye: { x: -1.1, y: -1.8, z: 0.55 }, center: { x: 0, y: 0, z: -0.15 } },
+        bgcolor: "rgba(0,0,0,0)",
+      },
+    };
+    const el = $("plot3d");
+    Plotly.react(el, traces, layout, { responsive: true, displaylogo: false, modeBarButtonsToRemove: ["toImage"] });
+    if (!el._wired) {
+      el.on("plotly_click", (ev) => { const p = ev.points && ev.points[0]; if (p && p.customdata) select(p.customdata[4]); });
+      el._wired = true;
+    }
+  }
+
+  function renderStrip(evs) {
+    const withR = evs.filter((e) => e.r5 != null);
+    const cats = CATS.filter((c) => withR.some((e) => e.category === c));
+    const traces = [];
+    cats.forEach((cat) => {
+      const es = withR.filter((e) => e.category === cat);
+      traces.push({
+        type: "scatter", mode: "markers", name: cat, showlegend: false,
+        x: es.map((e) => e.r5 * 100), y: es.map(() => cat),
+        customdata: es.map((e) => [e.event, fmtDate(e.date), e.idx]),
+        marker: { size: 11, color: catColor(cat), line: { color: css("--surface-1"), width: 2 } },
+        hovertemplate: "<b>%{x:+.1f}%</b> · %{customdata[1]}<br>%{customdata[0]}<extra></extra>",
+      });
+      const v = es.map((e) => e.r5 * 100).sort((a, b) => a - b);
+      const med = v.length % 2 ? v[(v.length - 1) / 2] : (v[v.length / 2 - 1] + v[v.length / 2]) / 2;
+      traces.push({
+        type: "scatter", mode: "markers", showlegend: false, x: [med], y: [cat],
+        marker: { symbol: "line-ns-open", size: 22, color: css("--text-primary"), line: { width: 2, color: css("--text-primary") } },
+        hovertemplate: `Median <b>%{x:+.1f}%</b> · n=${v.length}<extra>${cat}</extra>`,
+      });
+    });
+    const layout = {
+      paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)",
+      font: { family: "Inter, system-ui, sans-serif", size: 12, color: css("--text-secondary") },
+      margin: { l: 10, r: 16, t: 10, b: 40 },
+      xaxis: { title: { text: `${state.ticker} 5-day reaction (%)`, font: { size: 12 } }, ticksuffix: "%", gridcolor: css("--grid"), zeroline: true, zerolinecolor: css("--text-muted"), zerolinewidth: 1 },
+      yaxis: { automargin: true, categoryorder: "array", categoryarray: [...cats].reverse(), gridcolor: css("--grid") },
+      hoverlabel: { bgcolor: css("--surface-1"), bordercolor: css("--border"), font: { color: css("--text-primary") } },
+      hovermode: "closest",
+    };
+    const el = $("strip");
+    Plotly.react(el, traces, layout, { responsive: true, displaylogo: false, displayModeBar: false });
+    if (!el._wired) { el.on("plotly_click", (ev) => { const p = ev.points && ev.points[0]; if (p && p.customdata) select(p.customdata[2]); }); el._wired = true; }
+  }
+
+  function renderTable(evs) {
+    const tb = document.querySelector("#tbl tbody"); tb.textContent = "";
+    const k = state.sortK, dir = state.sortDir;
+    const rows = [...evs].sort((a, b) => { const x = a[k], y = b[k]; if (x == null) return 1; if (y == null) return -1; return (x < y ? -1 : x > y ? 1 : 0) * dir; });
+    rows.forEach((e) => {
+      const tr = document.createElement("tr"); if (e.idx === state.selected) tr.className = "sel";
+      tr.tabIndex = 0; tr.onclick = () => select(e.idx); tr.onkeydown = (ev) => { if (ev.key === "Enter") select(e.idx); };
+      const td = (txt, c) => { const d = document.createElement("td"); d.textContent = txt; if (c) d.className = c; tr.appendChild(d); return d; };
+      td(fmtDate(e.date), "num").style.textAlign = "left";
+      td(e.event);
+      const cc = td("", "col-cat"); const sw = document.createElement("span");
+      sw.style.cssText = `display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:${catColor(e.category)}`;
+      cc.appendChild(sw); cc.appendChild(document.createTextNode(e.category));
+      td(money(e.price), "num"); td(pct(e.r1), "num " + cls(e.r1)); td(pct(e.r5), "num " + cls(e.r5));
+      tb.appendChild(tr);
+    });
+    document.querySelectorAll("#tbl th").forEach((th) => {
+      th.textContent = th.textContent.replace(/ [▲▼]$/, "") + (th.dataset.k === k ? (dir > 0 ? " ▲" : " ▼") : "");
+      th.onclick = () => { if (state.sortK === th.dataset.k) state.sortDir *= -1; else { state.sortK = th.dataset.k; state.sortDir = 1; } renderTable(visibleEvents()); };
+    });
+  }
+
+  function renderDetail() {
+    const box = $("detail"); box.textContent = "";
+    const h = document.createElement("h2"); h.textContent = "Event detail"; box.appendChild(h);
+    const e = EV.find((x) => x.idx === state.selected);
+    if (!e) { const p = document.createElement("p"); p.className = "hint"; p.textContent = "Click a marker in the 3D chart or a row in the table below."; box.appendChild(p); return; }
+    const add = (tag, cl, txt) => { const n = document.createElement(tag); n.className = cl; if (txt != null) n.textContent = txt; box.appendChild(n); return n; };
+    add("div", "ev-date", fmtDate(e.date) + (e.tradeDate && e.tradeDate !== e.date ? `  (first trading day ${fmtDate(e.tradeDate)})` : ""));
+    add("div", "ev-name", e.event);
+    const cat = add("div", "ev-cat"); const sw = document.createElement("span"); sw.className = "sw"; sw.style.background = catColor(e.category); cat.appendChild(sw); cat.appendChild(document.createTextNode(e.category));
+    const rets = add("div", "rets");
+    [["Close", e.price == null ? "–" : money(e.price), ""], ["1-day", pct(e.r1), cls(e.r1)], ["5-day", pct(e.r5), cls(e.r5)]].forEach(([k, v, c]) => {
+      const d = document.createElement("div"); const kk = document.createElement("div"); kk.className = "k"; kk.textContent = k;
+      const vv = document.createElement("div"); vv.className = "v " + c; vv.textContent = v; d.append(kk, vv); rets.appendChild(d);
+    });
+    add("p", "ev-desc", e.description);
+    add("div", "ev-src", "Source: " + e.source);
+  }
+
+  function select(idx) { state.selected = idx; render(); }
+
+  applyPreset("all");
+})();
+</script>
+</body>
+</html>
