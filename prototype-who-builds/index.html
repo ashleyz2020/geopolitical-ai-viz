@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Who Builds AI Models?</title>
+<script src="d3.v7.min.js"></script>
+<script src="data/who_builds.js"></script>
+<style>
+  :root {
+    --bg: #f4f5f7; --panel: #fff; --ink: #1d1f23; --muted: #5b6070; --line: #e1e3e8;
+    --acad: #1b9e77; --collab: #66c2a5; --ind: #d95f02; --other: #b3b3b3;
+    --us: #3b6fd4; --china: #d1495b; --uk: #8e6cc7; --oth: #9aa3b2; --accent: #2a78d6;
+  }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 14px "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  main { max-width: 1060px; margin: 0 auto; padding: 1.4rem 1rem 2rem; }
+  h1 { margin: 0; font-size: 1.6rem; }
+  .sub { margin: .3rem 0 1rem; color: var(--muted); }
+  .howto { display: flex; gap: .7rem; margin: 0 0 1rem; padding: 0; list-style: none; counter-reset: s; }
+  .howto li { flex: 1; counter-increment: s; position: relative; background: #e6f0fb; border: 1px solid #b9d3f2;
+    border-radius: 8px; padding: .55rem .7rem .55rem 2.3rem; color: #163d6b; }
+  .howto li::before { content: counter(s); position: absolute; left: .65rem; top: .55rem; width: 1.2rem; height: 1.2rem;
+    border-radius: 50%; background: var(--accent); color: #fff; font-size: 12px; font-weight: 700; text-align: center; line-height: 1.2rem; }
+  .status { display: flex; align-items: center; gap: 1rem; margin-bottom: .8rem; flex-wrap: wrap; }
+  .status b { font-size: 15px; }
+  button { font: inherit; padding: .3rem .8rem; border: 1px solid #bbb; border-radius: 6px; background: #fff; cursor: pointer; }
+  button:disabled { opacity: .45; cursor: default; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: .8rem 1rem .7rem; margin-bottom: 1rem; }
+  .panel h2 { margin: 0 0 .2rem; font-size: 15px; }
+  .hint { margin: 0 0 .3rem; color: #1f5fa8; font-size: 13px; }
+  .row { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .row .panel { flex: 1; min-width: 300px; }
+  .legend { display: flex; gap: .9rem; flex-wrap: wrap; font-size: 12px; margin: .2rem 0 .3rem; }
+  .legend span { display: inline-flex; align-items: center; gap: .3rem; cursor: default; }
+  .legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+  .legend .sector { cursor: pointer; }
+  .axis text { font-size: 11px; fill: var(--muted); }
+  .axis path, .axis line { stroke: #c9ccd3; }
+  .bubble { cursor: pointer; stroke: #fff; stroke-width: 1; }
+  .bubble.dim { opacity: .18; }
+  .bubble.on { stroke: #111; stroke-width: 2.5; }
+  .note { color: var(--muted); font-size: 12px; margin: .4rem 0 0; }
+  .tip { position: fixed; pointer-events: none; background: #1d1f23; color: #fff; font-size: 12px; padding: .35rem .55rem; border-radius: 6px; opacity: 0; }
+  .brush .selection { fill: #2a78d6; fill-opacity: .12; stroke: #2a78d6; }
+  .toggle { font-size: 12px; color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Who builds notable AI models, and how few of them are there?</h1>
+  <p class="sub">Every notable AI model from 2012 on, from Epoch AI's dataset (one row per model). <span id="partial"></span></p>
+  <ol class="howto">
+    <li><b>Drag</b> across years on the timeline to pick a range</li>
+    <li><b>Hover</b> a lab bubble to see its models on the timeline</li>
+    <li><b>Click</b> a sector in the legend to see which labs it includes</li>
+  </ol>
+  <div class="status">
+    <b id="label"></b>
+    <button id="clear">Clear selection</button>
+  </div>
+
+  <section class="panel">
+    <h2>Notable models per year, by sector</h2>
+    <p class="hint">Drag across years to filter the two views below</p>
+    <div class="legend" id="sectorLegend"></div>
+    <span class="toggle"><label><input type="checkbox" id="share" /> show as share of each year</label></span>
+    <svg id="timeline"></svg>
+  </section>
+
+  <div class="row">
+    <section class="panel">
+      <h2>Labs in the selected years</h2>
+      <p class="hint">Circle area = notable models the lab shipped. Hover one to trace it above.</p>
+      <div class="legend" id="countryLegend"></div>
+      <svg id="bubbles"></svg>
+    </section>
+    <section class="panel">
+      <h2>How concentrated is it?</h2>
+      <p class="hint">Labs ranked by output, against their running share of all models</p>
+      <svg id="curve"></svg>
+      <p class="note" id="curveNote"></p>
+    </section>
+  </div>
+  <p class="note">Counting rules: academia + industry collaborations are their own sector. A model built by several labs counts once for each lab in the lab views. Google, Google Brain, Google Research and DeepMind are merged as Google, and Facebook AI Research / Meta AI as Meta. Source: Epoch AI, Notable AI Models.</p>
+</main>
+<div class="tip" id="tip"></div>
+<script>
+const D = window.WHO_BUILDS, MODELS = D.models;
+const SECTORS = ["Academia only", "Academia + Industry", "Industry only", "Other"];
+const SCOL = { "Academia only": "var(--acad)", "Academia + Industry": "var(--collab)", "Industry only": "var(--ind)", "Other": "var(--other)" };
+const CCOL = { US: "var(--us)", China: "var(--china)", UK: "var(--uk)", Other: "var(--oth)" };
+const YEARS = d3.range(2012, 2027);
+const fmt = d3.format(",");
+const tip = d3.select("#tip");
+document.getElementById("partial").textContent = `2026 is a partial year (data through ${D.lastDate}).`;
+
+// shared state: one selection for years, one for the hovered lab, one for the clicked sector
+const state = { range: [2024, 2026], lab: null, sector: null, share: false };
+
+function inRange(m) { return m.year >= state.range[0] && m.year <= state.range[1]; }
+function labCounts(models) {
+  const c = new Map();
+  for (const m of models) for (const o of m.orgs) {
+    if (!c.has(o)) c.set(o, { lab: o, n: 0, country: m.country, sectors: new Set() });
+    const e = c.get(o); e.n++; e.sectors.add(m.sector);
+  }
+  return [...c.values()].sort((a, b) => b.n - a.n);
+}
+
+// ---------- timeline (sketch 7) ----------
+const TW = 1010, TH = 250, tm = { t: 10, r: 10, b: 28, l: 44 };
+const tl = d3.select("#timeline").attr("width", TW).attr("height", TH).attr("viewBox", `0 0 ${TW} ${TH}`).style("max-width", "100%");
+const tx = d3.scaleBand().domain(YEARS).range([tm.l, TW - tm.r]).padding(0.12);
+const ty = d3.scaleLinear().range([TH - tm.b, tm.t]);
+const gBars = tl.append("g"), gLab = tl.append("g");
+const gx = tl.append("g").attr("class", "axis").attr("transform", `translate(0,${TH - tm.b})`);
+const gy = tl.append("g").attr("class", "axis").attr("transform", `translate(${tm.l},0)`);
+gx.call(d3.axisBottom(tx).tickFormat(y => y === 2026 ? "2026*" : y));
+
+const perYear = YEARS.map(y => {
+  const ms = MODELS.filter(m => m.year === y), row = { year: y, total: ms.length };
+  for (const s of SECTORS) row[s] = ms.filter(m => m.sector === s).length;
+  return row;
+});
+
+function drawTimeline() {
+  const key = r => state.share ? (r.total || 1) : 1;
+  const stack = d3.stack().keys(SECTORS).value((r, s) => r[s] / key(r))(perYear);  // academia first = bottom
+  ty.domain([0, state.share ? 1 : d3.max(perYear, r => r.total)]).nice();
+  gy.transition().duration(300).call(d3.axisLeft(ty).ticks(5).tickFormat(state.share ? d3.format(".0%") : d3.format("d")));
+  gBars.selectAll("g.layer").data(stack, d => d.key).join("g").attr("class", "layer").attr("fill", d => SCOL[d.key])
+    .attr("opacity", d => state.sector && state.sector !== d.key ? 0.25 : 1)
+    .selectAll("rect").data(d => d.map(v => Object.assign(v, { key: d.key }))).join("rect")
+    .attr("x", v => tx(v.data.year)).attr("width", tx.bandwidth())
+    .attr("y", v => ty(v[1])).attr("height", v => Math.max(0, ty(v[0]) - ty(v[1])))
+    .on("mousemove", (e, v) => showTip(e, `${v.data.year}: ${v.data[v.key]} ${v.key.toLowerCase()} of ${v.data.total} models`))
+    .on("mouseleave", hideTip);
+  drawLabTrace();
+}
+function drawLabTrace() {
+  const pts = state.lab ? YEARS.map(y => ({ y, n: MODELS.filter(m => m.year === y && m.orgs.includes(state.lab)).length,
+    t: perYear.find(r => r.year === y).total })) : [];
+  const yv = p => state.share ? (p.t ? p.n / p.t : 0) : p.n;
+  gLab.selectAll("path").data(state.lab ? [pts] : []).join("path").attr("fill", "none").attr("stroke", "#111").attr("stroke-width", 2.5)
+    .attr("d", d3.line().x(p => tx(p.y) + tx.bandwidth() / 2).y(p => ty(yv(p))));
+  gLab.selectAll("circle").data(pts).join("circle").attr("r", 3.5).attr("fill", "#111")
+    .attr("cx", p => tx(p.y) + tx.bandwidth() / 2).attr("cy", p => ty(yv(p)));
+  gLab.selectAll("text").data(state.lab ? [state.lab] : []).join("text").attr("x", tm.l + 8).attr("y", tm.t + 12)
+    .attr("font-size", 12).attr("font-weight", 700).text(d => `${d}'s models per year`);
+}
+// brush over year bands, snapped to whole years
+const brush = d3.brushX().extent([[tm.l, tm.t], [TW - tm.r, TH - tm.b]]).on("end", brushed);
+const gBrush = tl.append("g").attr("class", "brush").call(brush);
+gBrush.select(".overlay").style("cursor", "crosshair");
+function pxToYear(px) { const i = Math.floor((px - tm.l) / tx.step()); return YEARS[Math.max(0, Math.min(YEARS.length - 1, i))]; }
+function brushed(e) {
+  if (!e.sourceEvent) return;               // ignore our own snapping move below
+  if (!e.selection) { state.range = [2012, 2026]; } else {
+    state.range = [pxToYear(e.selection[0]), pxToYear(e.selection[1] - 1)];
+  }
+  snapBrush(); update();
+}
+function snapBrush() {
+  const full = state.range[0] === 2012 && state.range[1] === 2026;
+  gBrush.call(brush.move, full ? null : [tx(state.range[0]), tx(state.range[1]) + tx.bandwidth()]);
+}
+
+// ---------- bubbles (sketch 10a) ----------
+const BW = 480, BH = 400;
+const bub = d3.select("#bubbles").attr("width", BW).attr("height", BH).attr("viewBox", `0 0 ${BW} ${BH}`).style("max-width", "100%");
+function drawBubbles(labs) {
+  const root = d3.pack().size([BW, BH]).padding(2)(d3.hierarchy({ children: labs }).sum(d => d.n));
+  const nodes = root.leaves();
+  const g = bub.selectAll("g.node").data(nodes, d => d.data.lab).join(
+    en => { const g = en.append("g").attr("class", "node"); g.append("circle").attr("class", "bubble"); g.append("text"); return g; });
+  g.attr("transform", d => `translate(${d.x},${d.y})`);
+  g.select("circle").attr("r", d => d.r).attr("fill", d => CCOL[d.data.country])
+    .classed("dim", d => state.sector && !d.data.sectors.has(state.sector))
+    .classed("on", d => d.data.lab === state.lab)
+    .on("mouseenter", (e, d) => { state.lab = d.data.lab; drawLabTrace(); g.select("circle").classed("on", x => x.data.lab === state.lab); })
+    .on("mousemove", (e, d) => showTip(e, `${d.data.lab} (${d.data.country}): ${d.data.n} models in ${state.range[0]}–${state.range[1]}`))
+    .on("mouseleave", () => { state.lab = null; drawLabTrace(); g.select("circle").classed("on", false); hideTip(); });
+  g.select("text").attr("text-anchor", "middle").attr("dy", "0.35em").attr("font-size", d => Math.min(13, d.r / 2.8))
+    .attr("fill", "#fff").attr("pointer-events", "none")
+    .text(d => { const fs = Math.min(13, d.r / 2.8), name = d.data.lab.replace(/ \(.*\)$/, "");
+      return d.r > 20 && name.length * fs * 0.56 < 2 * d.r - 6 ? name : ""; });
+}
+
+// ---------- concentration curve (sketch 10b) ----------
+const CW = 480, CH = 400, cm = { t: 14, r: 16, b: 40, l: 46 };
+const cv = d3.select("#curve").attr("width", CW).attr("height", CH).attr("viewBox", `0 0 ${CW} ${CH}`).style("max-width", "100%");
+const cx = d3.scaleLinear().range([cm.l, CW - cm.r]), cy = d3.scaleLinear().domain([0, 1]).range([CH - cm.b, cm.t]);
+const cgx = cv.append("g").attr("class", "axis").attr("transform", `translate(0,${CH - cm.b})`);
+cv.append("g").attr("class", "axis").attr("transform", `translate(${cm.l},0)`).call(d3.axisLeft(cy).ticks(5).tickFormat(d3.format(".0%")));
+cv.append("text").attr("x", (cm.l + CW - cm.r) / 2).attr("y", CH - 6).attr("text-anchor", "middle").attr("font-size", 12).text("labs, ranked by number of models");
+cv.append("text").attr("transform", "rotate(-90)").attr("x", -(CH - cm.b + cm.t) / 2).attr("y", 13).attr("text-anchor", "middle").attr("font-size", 12).text("running share of all models");
+const diag = cv.append("line").attr("stroke", "#999").attr("stroke-dasharray", "4 4");
+const diagLbl = cv.append("text").attr("font-size", 11).attr("fill", "#777").text("perfectly even field");
+const curvePath = cv.append("path").attr("fill", "none").attr("stroke", "var(--accent)").attr("stroke-width", 2.5);
+const gMarks = cv.append("g");
+function drawCurve(labs) {
+  const total = d3.sum(labs, d => d.n); let run = 0;
+  const pts = [{ k: 0, s: 0 }].concat(labs.map((d, i) => ({ k: i + 1, s: (run += d.n) / total })));
+  cx.domain([0, labs.length]); cgx.call(d3.axisBottom(cx).ticks(6).tickFormat(d3.format("d")));
+  diag.attr("x1", cx(0)).attr("y1", cy(0)).attr("x2", cx(labs.length)).attr("y2", cy(1));
+  diagLbl.attr("x", cx(labs.length * 0.55)).attr("y", cy(0.48));
+  curvePath.attr("d", d3.line().x(p => cx(p.k)).y(p => cy(p.s))(pts));
+  const marks = [5, 10, 20].filter(k => k < labs.length).map(k => pts[k]);
+  const g = gMarks.selectAll("g").data(marks).join(en => { const g = en.append("g"); g.append("circle").attr("r", 4.5); g.append("text"); return g; });
+  g.select("circle").attr("cx", p => cx(p.k)).attr("cy", p => cy(p.s)).attr("fill", "#fff").attr("stroke", "var(--accent)").attr("stroke-width", 2);
+  g.select("text").attr("x", p => cx(p.k) + 8).attr("y", p => cy(p.s) + 14).attr("font-size", 12)
+    .text(p => `top ${p.k} = ${d3.format(".0%")(p.s)}`);
+  const top5 = pts[Math.min(5, labs.length)].s;
+  document.getElementById("curveNote").textContent =
+    `${labs.length} labs shipped models in these years. The top 5 account for ${d3.format(".0%")(top5)} of them.`;
+}
+
+// ---------- legends, tooltip, update ----------
+const sl = d3.select("#sectorLegend").selectAll("span").data(SECTORS).join("span").attr("class", "sector")
+  .html(s => `<i style="background:${SCOL[s]}"></i>${s}`)
+  .on("click", (e, s) => { state.sector = state.sector === s ? null : s; update(); });
+d3.select("#countryLegend").selectAll("span").data(Object.keys(CCOL)).join("span").html(c => `<i style="background:${CCOL[c]};border-radius:50%"></i>${c}`);
+function showTip(e, t) { tip.style("opacity", 1).style("left", e.clientX + 12 + "px").style("top", e.clientY + 12 + "px").text(t); }
+function hideTip() { tip.style("opacity", 0); }
+d3.select("#share").on("change", function () { state.share = this.checked; drawTimeline(); });
+d3.select("#clear").on("click", () => { state.range = [2012, 2026]; state.sector = null; snapBrush(); update(); });
+
+function update() {
+  const sel = MODELS.filter(inRange), labs = labCounts(sel);
+  const full = state.range[0] === 2012 && state.range[1] === 2026;
+  document.getElementById("label").textContent =
+    `Showing ${full ? "all years, 2012–2026" : state.range[0] + "–" + state.range[1]}: ${fmt(sel.length)} models from ${labs.length} labs` +
+    (state.sector ? ` (highlighting ${state.sector.toLowerCase()})` : "");
+  document.getElementById("clear").disabled = full && !state.sector;
+  sl.style("font-weight", s => s === state.sector ? 700 : 400);
+  drawTimeline(); drawBubbles(labs); drawCurve(labs);
+}
+update(); snapBrush();
+</script>
+</body>
+</html>
