@@ -1,4 +1,23 @@
-# Chip Policy Shock Map
+# Trends in AI
+
+`index.html` is the landing page: a 4×2 grid of panels, one per aspect of the AI industry, each linking to its visualization. Panels reveal one by one on load. To change a panel's title, blurb, image or link, edit the `TILES` list near the bottom of `index.html` (`status: "live"` or `"soon"`; unfinished topics point to `coming-soon.html?topic=...`).
+
+| # | Panel | Links to |
+|---|---|---|
+| 01 | Compute: GPUs & TPUs | coming soon |
+| 02 | Financial Markets | `chip-policy.html` |
+| 03 | US–China Tech Rivalry | `chip-policy.html` |
+| 04 | Industry vs. Academia | `prototype-who-builds/` |
+| 05 | Humanoids & Robotics | coming soon |
+| 06 | Energy & Data Centers | coming soon |
+| 07 | Policy & Regulation | coming soon |
+| 08 | Work & Talent | coming soon |
+
+Panel photos are placeholders loaded from Unsplash (free to use under the Unsplash License; photographers credited in the page footer). A blue duotone filter keeps them visually consistent. They need an internet connection.
+
+---
+
+# Chip Policy Shock Map (`chip-policy.html`)
 
 An interactive 3D dashboard of how AI-chip stocks — **Nvidia (NVDA), TSMC (TSM), Alphabet/Google (GOOGL) and AMD** — move around US–China policy events (export controls, tariffs, diplomacy, Chinese countermeasures) and company milestones, 2018–present. CS 1710 project.
 
@@ -11,7 +30,7 @@ Color = company, marker shape = event category. A side panel reports Pearson r f
 
 ## View it
 
-- **Locally:** open `index.html` in a browser. It works offline because Plotly and the data are bundled.
+- **Locally:** open `chip-policy.html` in a browser (or start from `index.html`). It works offline because Plotly and the data are bundled.
 - **GitHub Pages:** go to *Settings → Pages*, choose *Deploy from branch*, and select `main` / `(root)`.
 
 ## Features
@@ -26,7 +45,9 @@ Color = company, marker shape = event category. A side panel reports Pearson r f
 ## Repository layout
 
 ```
-index.html                         dashboard (single page)
+index.html                         landing page (Trends in AI)
+coming-soon.html                   placeholder for panels without a visualization yet
+chip-policy.html                   chip-policy dashboard (single page)
 vendor/plotly.min.js               Plotly 2.35.2 (bundled for offline use)
 data/us_china_ai_chip_events.xlsx  event timeline: Date | Event Name | Category | Description | Source | Related Companies
 data/events.csv                    same events, machine-readable (ISO dates)
