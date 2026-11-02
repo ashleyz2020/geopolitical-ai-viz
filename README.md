@@ -1,6 +1,6 @@
 # Trends in AI
 
-`index.html` is the landing page: a 4×2 grid of panels, one per aspect of the AI industry, each linking to its visualization. Panels reveal one by one on load. To change a panel's title, blurb, image or link, edit the `TILES` list near the bottom of `index.html` (`status: "live"` or `"soon"`; unfinished topics point to `coming-soon.html?topic=...`).
+`index.html` is the front page: a 3D chip where each part opens one part of the project (see `CHIP_PAGE_NOTES.md`). `hub.html` is the all-sections page: a 4×2 grid of panels, one per aspect of the AI industry, each linking to its visualization. Panels reveal one by one on load. To change a panel's title, blurb, image or link, edit the `TILES` list near the bottom of `hub.html` (`status: "live"` or `"soon"`; unfinished topics point to `coming-soon.html?topic=...`).
 
 | # | Panel | Links to |
 |---|---|---|
@@ -45,7 +45,8 @@ Color = company, marker shape = event category. A side panel reports Pearson r f
 ## Repository layout
 
 ```
-index.html                         landing page (Trends in AI)
+index.html                         front page (3D chip)
+hub.html                           all-sections hub (Trends in AI)
 coming-soon.html                   placeholder for panels without a visualization yet
 chip-policy.html                   chip-policy dashboard (single page)
 vendor/plotly.min.js               Plotly 2.35.2 (bundled for offline use)
