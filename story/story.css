@@ -90,7 +90,21 @@ b { font-weight: 700; color: #fff; }
 .hd-note line { stroke: #c9d3ea; stroke-width: 1; }
 .hd-big { font: 700 26px var(--f-display); fill: #fff; }
 .hd-small { font: 13px var(--f-body); fill: #b8c2da; }
-.hd-legend { display: flex; flex-wrap: wrap; gap: .3rem 1rem; min-height: 1.6rem; font-size: 14px; color: #dfe5f3; margin-bottom: .4rem; }
+.hd-bar { display: flex; align-items: flex-start; justify-content: space-between; gap: .6rem 1rem; margin-bottom: .4rem; }
+.hd-legend { display: flex; flex-wrap: wrap; gap: .3rem 1rem; min-height: 1.6rem; font-size: 14px; color: #dfe5f3; }
+/* milestone toggle: the one high-contrast color in the hero, reserved for the highlighted models */
+.hd-ms-btn { flex: none; display: inline-flex; align-items: center; gap: .45rem; font: 600 13px var(--f-body); color: #dfe5f3;
+  background: rgba(255, 255, 255, .04); border: 1px solid #3a4b7a; border-radius: 999px; padding: .32rem .8rem; cursor: pointer;
+  transition: background .2s, border-color .2s, color .2s; }
+.hd-ms-btn i { width: 10px; height: 10px; border-radius: 50%; background: #ffe600; box-shadow: 0 0 0 2px rgba(255, 230, 0, .25); }
+.hd-ms-btn:hover { border-color: #ffe600; }
+.hd-ms-btn:focus-visible { outline: 2px solid #ffe600; outline-offset: 2px; }
+.hd-ms-btn.on { background: #ffe600; border-color: #ffe600; color: var(--navy); }
+.hd-ms-btn.on i { background: var(--navy); box-shadow: none; }
+.hd-dot.is-ms { stroke: #fff; stroke-width: 1.2; filter: drop-shadow(0 0 4px rgba(255, 230, 0, .75)); }
+.hd-ms line { stroke: #ffe600; stroke-width: 1; }
+.hd-ms text { font: 700 11.5px var(--f-body); fill: #ffe600; paint-order: stroke; stroke: var(--navy); stroke-width: 3px; }
+.hd-ms-why { color: #7a5c00; font-weight: 600; }
 .hd-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: .4rem; }
 .hd-tip { position: absolute; z-index: 5; pointer-events: none; opacity: 0; max-width: 300px; background: #fff; color: var(--navy);
   border-radius: 8px; padding: .45rem .65rem; font-size: 13px; line-height: 1.4; box-shadow: 0 8px 24px rgba(0, 0, 0, .35); transition: opacity .1s; }
@@ -349,6 +363,7 @@ main { padding-bottom: 1rem; }
   .hd-big { font-size: 34px; }
   .hd-small { font-size: 18px; }
   .hd-years text { font-size: 18px; }
+  .hd-ms text { font-size: 16px; }
   .frame, .act-open { padding: 0 16px; }
   .frame-lede { grid-template-columns: 1fr; gap: 1rem; }
   .wip-body { grid-template-columns: 1fr; }
