@@ -74,38 +74,12 @@
   </div>
 
   <article class="frame" id="frame1">
-    <p class="frame-no">Frame 1</p>
+    <p class="frame-no">Frame 1 · The shift</p>
     <div class="frame-lede reveal">
       <div>
-        <h2>In 2014, universities built most of the notable AI models. In 2026, they built none.</h2>
-        <p class="text">In 2014, universities working on their own built <b>21 of the 33</b> most notable AI models.
-          So far in 2026 they have built <b>0 of 84</b>.</p>
-      </div>
-      <aside class="stat stat-acad"><span class="stat-num">0<small> of 84</small></span><span class="stat-cap">notable models in 2026 built by universities alone</span></aside>
-    </div>
-    <figure class="fig reveal draw" id="sectorFig">
-      <figcaption class="fig-head"><b>Notable AI models in 2014 and in 2026, by who built them</b><span>Hover or tap a block for its share of that year</span></figcaption>
-      <div id="sectorBars"></div>
-      <p class="fig-src">*2026 runs through Sep 30. "University + company" means a university and a company built the model together. Source: Epoch AI, Notable AI Models.</p>
-    </figure>
-    <p class="pull reveal">So who builds AI now?</p>
-  </article>
-</section>
-
-<!-- ================= 2. RISING INSIGHTS ================= -->
-<section class="act" id="rising" data-act="rising">
-  <div class="act-open reveal">
-    <span class="act-num">02</span>
-    <div><p class="act-name">Rising insights</p><p class="act-q">Four shifts, one after another.</p></div>
-  </div>
-
-  <article class="frame" id="frame2">
-    <p class="frame-no">Frame 2 · Shift one</p>
-    <div class="frame-lede reveal">
-      <div>
-        <h2>Industry took over</h2>
+        <h2>AI research has shifted from academia to industry.</h2>
         <p class="text">Models built only by universities fell from <b>46%</b> of notable models in 2012 to 2016 (66 of 143) to
-          <b>2%</b> in 2024 to 2026 (5 of 289). Models built only by companies went from 34% (49 of 143) to 90% (261 of 289).</p>
+          <b>2%</b> in 2024 to 2026 (5 of 289). Models built only by companies went from 34% (49 of 143) to <b>90%</b> (261 of 289).</p>
       </div>
       <aside class="stat stat-acad"><span class="stat-num">46%<small> → </small>2%</span><span class="stat-cap">share built by universities alone, 2012–16 vs 2024–26</span></aside>
     </div>
@@ -118,35 +92,24 @@
       <p class="fig-src">Each model is one sector. "Academia + Industry" means a university and a company built it together. Untick "show as share" to see raw counts. Source: Epoch AI, Notable AI Models.</p>
     </figure>
   </article>
+</section>
 
-  <article class="frame" id="frame3">
-    <p class="frame-no">Frame 3 · Shift two</p>
-    <div class="frame-lede reveal">
-      <div>
-        <h2>One reason is cost</h2>
-        <p class="text">The most expensive training run in the data went from about <b>$2 million</b> (GPT-3, 2020) to about
-          <b>$388 million</b> (Grok 4, 2025), in 2023 dollars. Only about 1 in 5 models has a recorded cost, so the real top is probably even higher.</p>
-      </div>
-      <aside class="stat"><span class="stat-num">$2M<small> → </small>$388M</span><span class="stat-cap">most expensive training run, 2020 vs 2025</span></aside>
-    </div>
-    <figure class="fig reveal draw" id="frontierFig">
-      <figcaption class="fig-head fig-head-row">
-        <span><b>The most expensive training run each year, 2012 to Sep 2026</b><span>One dot per model with a recorded value · the line connects each year's record · log scale · hover or tap a dot</span></span>
-        <span class="seg" role="group" aria-label="Show cost or compute">
-          <button type="button" data-metric="cost" aria-pressed="true">Cost</button>
-          <button type="button" data-metric="flop" aria-pressed="false">Compute</button>
-        </span>
-      </figcaption>
-      <div id="frontier"></div>
-      <p class="fig-src">Chart design: Amy Munoz. Cost is Epoch's "Training compute cost (2023 USD)", recorded for 180 of the 931 models since 2012. Compute is "Training compute (FLOP)", recorded for 468. Each axis step is ten times the one below it. Source: Epoch AI, Notable AI Models.</p>
-    </figure>
-  </article>
+<!-- ================= 2. RISING INSIGHTS ================= -->
+<section class="act" id="rising" data-act="rising">
+  <div class="act-page reveal">
+    <span class="act-num">02</span>
+    <p class="act-name">Rising insights</p>
+    <h2 class="act-big">So who builds AI now?</h2>
+    <p class="act-sub">Not just "companies." A few of them, in two countries.</p>
+    <p class="act-cue">Keep scrolling <span aria-hidden="true">↓</span></p>
+  </div>
 
   <article class="frame" id="frame4">
-    <p class="frame-no">Frame 4 · Shift three</p>
+    <!-- element ids keep their original frame numbers so the scripts and check_story_numbers.py still match -->
+    <p class="frame-no">Frame 2 · Concentration</p>
     <div class="frame-lede reveal">
       <div>
-        <h2>The field is also narrowing</h2>
+        <h2>Within industry, the field is narrowing to a few top labs</h2>
         <p class="text"><b>119 labs</b> released at least one notable model in 2023. Only <b>43</b> did in 2025, and just five of them
           (OpenAI, Google, Alibaba, Anthropic and xAI) worked on <b>59 of that year's 107</b> models.</p>
       </div>
@@ -169,13 +132,37 @@
       <p class="fig-src">A model built by several labs counts once for each lab. One company's research units count as one lab
         (for example, Google Brain and DeepMind are Google). Bubble color is the lab's home country. *2026 runs through Sep 30. Source: Epoch AI, Notable AI Models.</p>
     </figure>
+  </article>
+
+  <article class="frame" id="frame3">
+    <p class="frame-no">Frame 3 · Why the top labs lead</p>
+    <div class="frame-lede reveal">
+      <div>
+        <h2>Frontier models now cost hundreds of millions to train, so the labs with the most money ship the most</h2>
+        <p class="text">The most expensive training run in the data went from about <b>$2 million</b> (GPT-3, 2020) to about
+          <b>$388 million</b> (Grok 4, 2025), in 2023 dollars. Only a few companies can pay that again and again, which is why the same
+          handful of labs keep releasing the notable models. Only about 1 in 5 models has a recorded cost, so the real top is probably even higher.</p>
+      </div>
+      <aside class="stat"><span class="stat-num">$2M<small> → </small>$388M</span><span class="stat-cap">most expensive training run, 2020 vs 2025</span></aside>
+    </div>
+    <figure class="fig reveal draw" id="frontierFig">
+      <figcaption class="fig-head fig-head-row">
+        <span><b>The most expensive training run each year, 2012 to Sep 2026</b><span>One dot per model with a recorded value · the line connects each year's record · log scale · hover or tap a dot</span></span>
+        <span class="seg" role="group" aria-label="Show cost or compute">
+          <button type="button" data-metric="cost" aria-pressed="true">Cost</button>
+          <button type="button" data-metric="flop" aria-pressed="false">Compute</button>
+        </span>
+      </figcaption>
+      <div id="frontier"></div>
+      <p class="fig-src">Chart design: Amy Munoz. Cost is Epoch's "Training compute cost (2023 USD)", recorded for 180 of the 931 models since 2012. Compute is "Training compute (FLOP)", recorded for 468. Each axis step is ten times the one below it. Source: Epoch AI, Notable AI Models.</p>
+    </figure>
     <blockquote class="pull-big reveal">
       <p><span>5</span> labs worked on <span>59</span> of 2025's <span>107</span> notable models.</p>
     </blockquote>
   </article>
 
   <article class="frame wide" id="frame5">
-    <p class="frame-no">Frame 5 · Shift four</p>
+    <p class="frame-no">Frame 4 · Two countries</p>
     <h2 class="reveal">It is now a two-country race, and China's share kept growing after the US cut off its best chips</h2>
     <div class="scrolly">
       <div class="scrolly-graphic">
@@ -215,7 +202,7 @@
   </article>
 
   <article class="frame" id="frame6">
-    <p class="frame-no">Frame 6 · The policy lever</p>
+    <p class="frame-no">Frame 5 · The policy lever</p>
     <div class="frame-lede reveal">
       <div>
         <h2>Export controls move markets, but China's model output kept climbing</h2>
@@ -236,10 +223,10 @@
 <section class="act" id="message" data-act="message">
   <div class="act-open reveal">
     <span class="act-num">03</span>
-    <div><p class="act-name">Main message</p><p class="act-q">Put the four shifts together.</p></div>
+    <div><p class="act-name">Main message</p><p class="act-q">Put it together.</p></div>
   </div>
   <article class="frame" id="frame7">
-    <p class="frame-no">Frame 7</p>
+    <p class="frame-no">Frame 6</p>
     <h2 class="big reveal">A few <span class="c-us">US</span> and <span class="c-china">Chinese</span> companies now build the AI that matters</h2>
     <div class="msg-stats reveal">
       <p><b>91%</b><span>of notable models since 2024 had a US or Chinese developer (262 of 289)</span></p>
@@ -267,7 +254,7 @@
     <div><p class="act-name">What can change</p><p class="act-q">The trend isn't fixed.</p></div>
   </div>
   <article class="frame" id="frame8">
-    <p class="frame-no">Frame 8</p>
+    <p class="frame-no">Frame 7</p>
     <h2 class="reveal">What can change this</h2>
     <ol class="takeaways reveal">
       <li><b>Give universities shared public computing power.</b> The NSF's National AI Research Resource pilot, started in
@@ -331,7 +318,6 @@
 <script src="../country-share/data/country_share.js"></script>
 <script src="../country-share/country_share_chart.js"></script>
 <script src="js/labs_per_year.js"></script>
-<script src="js/sector_bars.js"></script>
 <script src="js/lab_clusters.js"></script>
 <script src="data/policy_events.js"></script>
 <script src="js/policy_strip.js"></script>

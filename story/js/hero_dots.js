@@ -5,7 +5,8 @@
 //   step 3  color = where it was built (country)
 // A "Milestone models" toggle (any step) lights up the field-defining models of each year in a high-contrast
 // yellow, dims the rest, and labels them above their columns. Edit MILESTONES below to change the picks.
-// Colors are the story's shared palette, stepped lighter for the dark background.
+// Colors are the story's shared palette, stepped lighter for the dark background and checked for
+// red-green colour blindness (deuteranopia / protanopia): categories differ in lightness as well as hue.
 //
 //   const hero = heroDots(document.querySelector("#heroDots"), window.WHO_BUILDS);
 //   hero.setStep(2);
@@ -13,10 +14,10 @@ function heroDots(root, data) {
   const ENC = {
     sector: { field: "sector", keys: ["Academia only", "Academia + Industry", "Industry only", "Other"],
       names: { "Academia only": "Universities alone", "Academia + Industry": "University + company", "Industry only": "Companies alone", Other: "Other" },
-      color: { "Academia only": "#1f9d3a", "Academia + Industry": "#2ec4a6", "Industry only": "#e8a317", Other: "#5f6880" } },
+      color: { "Academia only": "#3b8a12", "Academia + Industry": "#c34994", "Industry only": "#eca738", Other: "#4a4e5a" } },
     country: { field: "country", keys: ["China", "US + China", "US", "Other"],
       names: { China: "China", "US + China": "US + China together", US: "US", Other: "Rest of world" },
-      color: { China: "#e66767", "US + China": "#b6a8ff", US: "#3987e5", Other: "#5f6880" } },
+      color: { China: "#f0807b", "US + China": "#c34994", US: "#3987e5", Other: "#4a4e5a" } },
   };
   const NEUTRAL = "#c9d3ea";
   // Field-defining models, one or two per year. `name` must match the model name in the Epoch data exactly;

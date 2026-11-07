@@ -1,8 +1,10 @@
 /* Story page, one dark navy theme from top to bottom.
    Chart colors and the dark chart tokens live in ../country-share/country_share_chart.css ([data-theme="dark"]),
    so every view shares them. Color always means the same thing: blue = US, red = China, violet = US + China
-   together, gray = rest of world or other, green = universities alone, teal = university + company,
-   amber = companies alone. */
+   together, gray = rest of world or other, green = universities alone, magenta = university + company,
+   amber = companies alone. Magenta always means "both" (US + China, or university + company).
+   The palette is checked for deuteranopia and protanopia: within each encoding the colors also differ in
+   lightness (dark green < magenta < light amber; blue < salmon), so they stay apart without red-green vision. */
 :root {
   --navy: #0b1530;
   --navy-2: #0e1a3a;
@@ -15,7 +17,7 @@
   --f-body: "Source Sans 3", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --csc-font: var(--f-body);
   /* text versions of the palette, lightened to keep at least 4.5:1 on navy */
-  --t-us: #7fb3f5; --t-china: #ff9090; --t-acad: #5bd178; --t-ind: #f2b84b;
+  --t-us: #7fb3f5; --t-china: #ff9a94; --t-acad: #8fd16a; --t-ind: #f2b84b; --t-joint: #e78bc4;
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; background: var(--navy); }
@@ -32,6 +34,7 @@ b { font-weight: 700; color: #fff; }
 .c-china { color: var(--t-china); font-weight: 700; }
 .c-acad { color: var(--t-acad); font-weight: 700; }
 .c-ind { color: var(--t-ind); font-weight: 700; }
+.c-joint { color: var(--t-joint); font-weight: 700; }
 
 /* ---------- reading progress ---------- */
 .progress { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 40; pointer-events: none; }
@@ -64,7 +67,7 @@ b { font-weight: 700; color: #fff; }
 /* ---------- hero: all 931 models, scroll-driven ---------- */
 .hero { position: relative; color: var(--ink);
   background: radial-gradient(1100px 600px at 78% 28%, rgba(57, 135, 229, .16), transparent 62%),
-              radial-gradient(900px 520px at 18% 92%, rgba(230, 103, 103, .09), transparent 60%); }
+              radial-gradient(900px 520px at 18% 92%, rgba(240, 128, 123, .09), transparent 60%); }
 .hero-scrolly { display: grid; grid-template-columns: minmax(0, 27rem) minmax(0, 1fr); gap: 2.5rem; max-width: 84rem; margin: 0 auto;
   padding: 0 120px 0 32px; }
 .hero-graphic { grid-column: 2; grid-row: 1; position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; justify-content: center; }
@@ -117,16 +120,24 @@ main { padding-bottom: 1rem; }
 .act { position: relative; padding: 5rem 0 1rem; }
 .act::before { content: ""; position: absolute; left: 10%; right: 10%; top: 0; height: 1px;
   background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .10), transparent); }
-#hook { background: radial-gradient(900px 500px at 85% 30%, rgba(31, 157, 58, .08), transparent 65%); }
+#hook { background: radial-gradient(900px 500px at 85% 30%, rgba(59, 138, 18, .10), transparent 65%); }
 #rising { background: linear-gradient(var(--navy), var(--navy-2) 18%, var(--navy-2) 82%, var(--navy)),
   radial-gradient(1000px 600px at 10% 60%, rgba(57, 135, 229, .07), transparent 65%); background-blend-mode: normal; }
 #message { background: radial-gradient(900px 500px at 15% 20%, rgba(57, 135, 229, .16), transparent 60%),
-  radial-gradient(900px 500px at 90% 80%, rgba(230, 103, 103, .13), transparent 60%); padding-bottom: 4rem; }
-#solution { background: radial-gradient(900px 500px at 80% 20%, rgba(182, 168, 255, .07), transparent 65%); }
+  radial-gradient(900px 500px at 90% 80%, rgba(240, 128, 123, .13), transparent 60%); padding-bottom: 4rem; }
+#solution { background: radial-gradient(900px 500px at 80% 20%, rgba(195, 73, 148, .07), transparent 65%); }
 .act-open { display: flex; align-items: center; gap: 1.4rem; max-width: 62rem; margin: 0 auto 3.5rem; padding: 0 24px; }
 .act-num { font: 800 clamp(3.6rem, 8vw, 6rem)/.9 var(--f-display); color: transparent; -webkit-text-stroke: 1.5px #c9d3ea; }
 .act-name { margin: 0; font: 700 13px/1.2 var(--f-body); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); }
 .act-q { margin: .3rem 0 0; font: 600 clamp(1.3rem, 2.6vw, 1.8rem)/1.25 var(--f-display); color: #fff; }
+/* a full-screen turn in the story: the question that opens act 2 gets its own page */
+.act-page { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
+  max-width: 62rem; margin: -5rem auto 4rem; padding: 0 24px; }
+.act-page .act-name { margin-bottom: 1.4rem; }
+.act-page .act-num { font-size: clamp(4.5rem, 10vw, 8rem); margin-bottom: 1rem; }
+.act-page .act-big { margin: 0; font: 800 clamp(3rem, 8vw, 6.4rem)/1 var(--f-display); letter-spacing: -0.02em; color: #fff; }
+.act-page .act-sub { margin: 1.4rem 0 0; max-width: 34rem; font-size: 1.3rem; color: var(--ink-2); }
+.act-page .act-cue { margin-top: 2.6rem; font-weight: 700; color: var(--ink-2); }
 .frame { max-width: 62rem; margin: 0 auto 6rem; padding: 0 24px; }
 .frame.wide { max-width: min(80rem, calc(100vw - 200px)); }
 .frame-no { margin: 0 0 .4rem; font: 700 12px/1.2 var(--f-body); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); }
@@ -262,7 +273,7 @@ main { padding-bottom: 1rem; }
 .fr-dot.rec .fr-mark { fill: #fff; fill-opacity: .95; }
 .fr-hit { fill: transparent; }
 .fr-dot { cursor: pointer; }
-.fr-dot.on .fr-mark { stroke: #ff9090; }
+.fr-dot.on .fr-mark { stroke: #ff9a94; }
 .fr-line { fill: none; stroke: #fff; stroke-width: 2; stroke-linejoin: round; pointer-events: none; }
 .fr-ann { font: 700 14px var(--f-body); fill: #fff; pointer-events: none; paint-order: stroke; stroke: var(--card); stroke-width: 4px; }
 .js .draw:not(.is-drawn) .fr-dots, .js .draw:not(.is-drawn) .fr-line, .js .draw:not(.is-drawn) .fr-ann { opacity: 0; }
@@ -283,7 +294,7 @@ main { padding-bottom: 1rem; }
 .ps-row.key .ps-mark { fill: var(--ink, #fff); fill-opacity: .95; }
 .ps-hit { fill: transparent; }
 .ps-dot { cursor: pointer; }
-.ps-dot.on .ps-mark { stroke: #ff9090; }
+.ps-dot.on .ps-mark { stroke: #ff9a94; }
 .js .draw:not(.is-drawn) .ps-dots { opacity: 0; }
 .js .draw.is-drawn .ps-dots { opacity: 1; transition: opacity .6s ease calc(var(--i, 0) * 120ms); }
 

@@ -31,8 +31,7 @@
     if (pending[f.id]) f.contentWindow.postMessage({ type: "who-builds:set", ...pending[f.id] }, "*");
   }));
 
-  // ---------- Frame 1: 2014 vs 2026 by sector (grows in through the .draw class below) ----------
-  sectorBars(document.getElementById("sectorBars"), WB);
+  // (The 2014-vs-2026 sector bars were dropped: the hero's step 2 already makes that point. js/sector_bars.js is kept but not loaded.)
 
   // ---------- Frame 3: Amy's cost and compute frontier, with a Cost / Compute toggle ----------
   const metricButtons = document.querySelectorAll("#frontierFig .seg button");

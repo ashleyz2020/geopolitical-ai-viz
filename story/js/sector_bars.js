@@ -12,8 +12,8 @@ function sectorBars(root, data, opts = {}) {
   const NAME = { "Academia only": "Universities alone", "Academia + Industry": "University + company",
     "Industry only": "Companies alone", Other: "Other" };
   // block colors: the dashboard's dark sector colors; label colors: lighter text versions that keep 4.5:1 on the card
-  const FILL = { "Academia only": "#1f9d3a", "Academia + Industry": "#2ec4a6", "Industry only": "#e8a317", Other: "#5f6880" };
-  const TEXT = { "Academia only": "#5bd178", "Academia + Industry": "#2ec4a6", "Industry only": "#f2b84b", Other: "#aab5cf" };
+  const FILL = { "Academia only": "#3b8a12", "Academia + Industry": "#c34994", "Industry only": "#eca738", Other: "#4a4e5a" };
+  const TEXT = { "Academia only": "#8fd16a", "Academia + Industry": "#e78bc4", "Industry only": "#f2b84b", Other: "#aab5cf" };
   const lastYear = +data.lastDate.slice(0, 4);
   const lastDay = d3.timeFormat("%b %-d")(d3.timeParse("%Y-%m-%d")(data.lastDate));
 

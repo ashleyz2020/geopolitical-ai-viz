@@ -16,8 +16,8 @@ function labClusters(root, data, opts = {}) {
   // fill = bubble, text = label on the card, ink = label inside a bubble (each keeps 4.5:1)
   const GROUPS = [
     { key: "US", name: "US", fill: "#3987e5", text: "#7fb3f5", ink: "#0b1530" },
-    { key: "China", name: "China", fill: "#e66767", text: "#ff9090", ink: "#0b1530" },
-    { key: "Other", name: "Rest of world", fill: "#5f6880", text: "#c9d3ea", ink: "#ffffff" },
+    { key: "China", name: "China", fill: "#f0807b", text: "#ff9a94", ink: "#0b1530" },
+    { key: "Other", name: "Rest of world", fill: "#4a4e5a", text: "#c9d3ea", ink: "#ffffff" },
   ];
   const G = Object.fromEntries(GROUPS.map(g => [g.key, g]));
   const SHORT = { "Z.ai (Zhipu AI)": "Zhipu", "Tsinghua University": "Tsinghua", "LG AI Research": "LG AI" };
