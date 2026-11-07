@@ -83,19 +83,19 @@ check("Frame 2: top 5 labs in 2025", top5, ["OpenAI", "Google", "Alibaba", "Anth
 check("Frame 2: 2025 models with a top-5 lab", f"{sum(any(o in top5 for o in m['orgs']) for m in y25)} of {len(y25)}", "59 of 107")
 
 # Frame 4
-check("Frame 4: US 2012-2016", share(n(a, country="US"), len(a)), "59% (85 of 143)")
-check("Frame 4: China 2012-2016", share(n(a, country="China"), len(a)), "8% (11 of 143)")
-check("Frame 4: US 2024-2026", share(n(b, country="US"), len(b)), "57% (166 of 289)")
-check("Frame 4: China 2024-2026", share(n(b, country="China"), len(b)), "32% (92 of 289)")
-check("Frame 4: US or China or both, 2012-2016", round(100 * (len(a) - n(a, country="Other")) / len(a)), 71)
-check("Frame 4: US or China or both, 2024-2026", share(len(b) - n(b, country="Other"), len(b)), "91% (262 of 289)")
-check("Frame 4: China under 15% every year before 2021",
+check("Frame 5: US 2012-2016", share(n(a, country="US"), len(a)), "59% (85 of 143)")
+check("Frame 5: China 2012-2016", share(n(a, country="China"), len(a)), "8% (11 of 143)")
+check("Frame 5: US 2024-2026", share(n(b, country="US"), len(b)), "57% (166 of 289)")
+check("Frame 5: China 2024-2026", share(n(b, country="China"), len(b)), "32% (92 of 289)")
+check("Frame 5: US or China or both, 2012-2016", round(100 * (len(a) - n(a, country="Other")) / len(a)), 71)
+check("Frame 5: US or China or both, 2024-2026", share(len(b) - n(b, country="Other"), len(b)), "91% (262 of 289)")
+check("Frame 5: China under 15% every year before 2021",
       all(n(years(y, y), country="China") / len(years(y, y)) < 0.15 for y in range(2012, 2021)), True)
-check("Frame 4: China 2026", share(n(y26, country="China"), len(y26)), "35% (29 of 84)")
+check("Frame 5: China 2026", share(n(y26, country="China"), len(y26)), "35% (29 of 84)")
 for lo, hi, want in [("2020-10-07", "2022-10-07", "13% (21 of 159)"), ("2022-10-07", "2024-10-07", "22% (47 of 211)"),
                      ("2024-10-07", "9999", "32% (71 of 222)")]:
     w = [m for m in M if lo <= m["date"] < hi]
-    check(f"Frame 4: China {lo} to {hi}", share(n(w, country="China"), len(w)), want)
+    check(f"Frame 5: China {lo} to {hi}", share(n(w, country="China"), len(w)), want)
 
 # Frame 5 (Ashley's numbers): Nvidia 5-day reaction to US export-control events
 with open(REPO / "data" / "prices" / "NVDA.csv", encoding="utf-8") as f:
@@ -107,17 +107,17 @@ re5 = []
 for d in ev:
     i = bisect.bisect_left(dates, d)
     re5.append(px[i + 4][1] / px[i - 1][1] - 1)
-check("Frame 5: export-control events", len(re5), 22)
-check("Frame 5: range and median of 5-day moves",
+check("Frame 6: export-control events", len(re5), 22)
+check("Frame 6: range and median of 5-day moves",
       (round(100 * min(re5)), round(100 * max(re5)), round(100 * statistics.median(re5))), (-11, 10, -2))
 
 # Frame 6
 c = labs(b)
-check("Frame 6: three most active labs 2024-2026", c[:3], [("OpenAI", 50), ("Google", 32), ("Alibaba", 27)])
-check("Frame 6 chart: labs and lab credits 2024-2026", (len(c), sum(k for _, k in c)), (89, 345))
+check("Frame 7: three most active labs 2024-2026", c[:3], [("OpenAI", 50), ("Google", 32), ("Alibaba", 27)])
+check("Frame 4 chart: labs and lab credits 2024-2026", (len(c), sum(k for _, k in c)), (89, 345))
 home = lab_countries(M)
 by_home = {g: (sum(home[o] == g for o, _ in c), sum(k for o, k in c if home[o] == g)) for g in ("US", "China", "Other")}
-check("Frame 6 chart: (labs, lab credits) by home country", by_home,
+check("Frame 4 chart: (labs, lab credits) by home country", by_home,
       {"US": (41, 201), "China": (27, 108), "Other": (21, 36)})
 
 print("all numbers match" if not fails else f"{fails} number(s) to fix")

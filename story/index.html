@@ -24,8 +24,9 @@
     <a class="core" href="#top" data-act="top"><b>0</b><span>Start</span></a>
     <a class="core" href="#hook" data-act="hook"><b>1</b><span>Hook</span></a>
     <a class="core" href="#rising" data-act="rising"><b>2</b><span>Rising insights</span></a>
-    <a class="core" href="#message" data-act="message"><b>3</b><span>Main message</span></a>
-    <a class="core" href="#solution" data-act="solution"><b>4</b><span>What can change</span></a>
+    <a class="core" href="#race" data-act="race"><b>3</b><span>Two countries</span></a>
+    <a class="core" href="#message" data-act="message"><b>4</b><span>Main message</span></a>
+    <a class="core" href="#solution" data-act="solution"><b>5</b><span>What can change</span></a>
   </div>
 </nav>
 
@@ -67,9 +68,10 @@
 <main>
 <!-- ================= 1. HOOK ================= -->
 <section class="act" id="hook" data-act="hook">
-  <div class="act-open reveal">
+  <div class="act-page reveal">
     <span class="act-num">01</span>
-    <div><p class="act-name">Hook</p><p class="act-q">Universities used to build the AI everyone talked about.</p></div>
+    <p class="act-name">Hook</p>
+    <h2 class="act-big act-big-long">Universities used to build the AI everyone talked about.</h2>
   </div>
 
   <article class="frame" id="frame1">
@@ -158,9 +160,33 @@
     </blockquote>
   </article>
 
+</section>
+
+<!-- ================= 3. TWO COUNTRIES ================= -->
+<section class="act" id="race" data-act="race">
+  <div class="act-page reveal">
+    <span class="act-num">03</span>
+    <p class="act-name">Two countries</p>
+    <h2 class="act-big act-big-long">It is now a two-country race, and China's share kept growing after the US cut off its best chips.</h2>
+  </div>
+
+  <article class="frame" id="frameLabs">
+    <p class="frame-no">Frame 4 · The labs behind it</p>
+    <figure class="fig reveal" id="clusterFig">
+      <figcaption class="fig-head fig-head-row">
+        <span><b>Every lab behind a notable AI model, 2024 to Sep 30, 2026</b><span>Circle area = models the lab worked on · color = the lab's home country · hover or tap a lab</span></span>
+        <span class="seg" role="group" aria-label="Arrange the labs">
+          <button type="button" data-mode="cluster" aria-pressed="true">One cluster</button>
+          <button type="button" data-mode="country" aria-pressed="false">By country</button>
+        </span>
+      </figcaption>
+      <div id="labClusters"></div>
+      <p class="fig-src">A model built by several labs counts once for each lab (a "lab credit"). One company's research units count as one lab. A lab's country is the one it is listed under on most of its models. Source: Epoch AI, Notable AI Models.</p>
+    </figure>
+  </article>
+
   <article class="frame wide" id="frame5">
-    <p class="frame-no">Frame 4 · Two countries</p>
-    <h2 class="reveal">It is now a two-country race, and China's share kept growing after the US cut off its best chips</h2>
+    <p class="frame-no">Frame 5 · China's share</p>
     <div class="scrolly">
       <div class="scrolly-graphic">
         <figure class="fig fig-flush draw" id="countryFig">
@@ -188,8 +214,8 @@
             the controls failed, since a lot else changed at the same time.</p>
         </div>
         <div class="step" data-step="3">
-          <p><b>Your turn.</b> Hover any year for its shares and counts. The triangles under the axis are every US
-            export-control event in our list. Hover one to see Nvidia's stock move in the 5 trading days after.</p>
+          <p><b>Hover to explore.</b> Any year shows its shares and counts. The triangles under the axis are every US
+            export-control event in our list; hover one to see Nvidia's stock move in the 5 trading days after.</p>
         </div>
       </div>
     </div>
@@ -199,7 +225,7 @@
   </article>
 
   <article class="frame" id="frame6">
-    <p class="frame-no">Frame 5 · The policy lever</p>
+    <p class="frame-no">Frame 6 · The policy lever</p>
     <div class="frame-lede reveal">
       <div>
         <h2>Export controls move markets, but China's model output kept climbing</h2>
@@ -216,42 +242,33 @@
   </article>
 </section>
 
-<!-- ================= 3. MAIN MESSAGE ================= -->
+<!-- ================= 4. MAIN MESSAGE ================= -->
 <section class="act" id="message" data-act="message">
-  <div class="act-open reveal">
-    <span class="act-num">03</span>
-    <div><p class="act-name">Main message</p><p class="act-q">Put it together.</p></div>
+  <div class="act-page reveal">
+    <span class="act-num">04</span>
+    <p class="act-name">Main message</p>
+    <h2 class="act-big">Put it together.</h2>
   </div>
   <article class="frame" id="frame7">
-    <p class="frame-no">Frame 6</p>
+    <p class="frame-no">Frame 7</p>
     <h2 class="big reveal">A few <span class="c-us">US</span> and <span class="c-china">Chinese</span> companies now build the AI that matters</h2>
     <div class="msg-stats reveal">
       <p><b>91%</b><span>of notable models since 2024 had a US or Chinese developer (262 of 289)</span></p>
       <p><b>50 · 32 · 27</b><span>models since 2024 from the three most active labs: OpenAI, Google and Alibaba</span></p>
     </div>
     <p class="text reveal">So where AI goes next depends on a handful of firms, and on chip policy between two governments.</p>
-    <figure class="fig reveal" id="clusterFig">
-      <figcaption class="fig-head fig-head-row">
-        <span><b>Every lab behind a notable AI model, 2024 to Sep 30, 2026</b><span>Circle area = models the lab worked on · color = the lab's home country · hover or tap a lab</span></span>
-        <span class="seg" role="group" aria-label="Arrange the labs">
-          <button type="button" data-mode="cluster" aria-pressed="true">One cluster</button>
-          <button type="button" data-mode="country" aria-pressed="false">By country</button>
-        </span>
-      </figcaption>
-      <div id="labClusters"></div>
-      <p class="fig-src">A model built by several labs counts once for each lab (a "lab credit"). One company's research units count as one lab. A lab's country is the one it is listed under on most of its models. Source: Epoch AI, Notable AI Models.</p>
-    </figure>
   </article>
 </section>
 
-<!-- ================= 4. SOLUTION ================= -->
+<!-- ================= 5. SOLUTION ================= -->
 <section class="act" id="solution" data-act="solution">
-  <div class="act-open reveal">
-    <span class="act-num">04</span>
-    <div><p class="act-name">What can change</p><p class="act-q">The trend isn't fixed.</p></div>
+  <div class="act-page reveal">
+    <span class="act-num">05</span>
+    <p class="act-name">What can change</p>
+    <h2 class="act-big">The trend isn't fixed.</h2>
   </div>
   <article class="frame" id="frame8">
-    <p class="frame-no">Frame 7</p>
+    <p class="frame-no">Frame 8</p>
     <h2 class="reveal">What can change this</h2>
     <ol class="takeaways reveal">
       <li><b>Give universities shared public computing power.</b> The NSF's National AI Research Resource pilot, started in

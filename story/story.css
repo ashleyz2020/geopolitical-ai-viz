@@ -123,6 +123,8 @@ main { padding-bottom: 1rem; }
 #hook { background: radial-gradient(900px 500px at 85% 30%, rgba(59, 138, 18, .10), transparent 65%); }
 #rising { background: linear-gradient(var(--navy), var(--navy-2) 18%, var(--navy-2) 82%, var(--navy)),
   radial-gradient(1000px 600px at 10% 60%, rgba(57, 135, 229, .07), transparent 65%); background-blend-mode: normal; }
+#race { background: radial-gradient(1000px 600px at 85% 40%, rgba(240, 128, 123, .07), transparent 65%),
+  radial-gradient(900px 500px at 10% 70%, rgba(57, 135, 229, .07), transparent 65%); }
 #message { background: radial-gradient(900px 500px at 15% 20%, rgba(57, 135, 229, .16), transparent 60%),
   radial-gradient(900px 500px at 90% 80%, rgba(240, 128, 123, .13), transparent 60%); padding-bottom: 4rem; }
 #solution { background: radial-gradient(900px 500px at 80% 20%, rgba(195, 73, 148, .07), transparent 65%); }
@@ -136,6 +138,8 @@ main { padding-bottom: 1rem; }
 .act-page .act-name { margin-bottom: 1.4rem; }
 .act-page .act-num { font-size: clamp(4.5rem, 10vw, 8rem); margin-bottom: 1rem; }
 .act-page .act-big { margin: 0; font: 800 clamp(3rem, 8vw, 6.4rem)/1 var(--f-display); letter-spacing: -0.02em; color: #fff; }
+/* longer section titles: same style, one step smaller so they stay within a few lines */
+.act-page .act-big-long { font-size: clamp(2.4rem, 5.4vw, 4.4rem); line-height: 1.05; max-width: 58rem; }
 .act-page .act-sub { margin: 1.4rem 0 0; max-width: 34rem; font-size: 1.3rem; color: var(--ink-2); }
 .act-page .act-cue { margin-top: 2.6rem; font-weight: 700; color: var(--ink-2); }
 .frame { max-width: 62rem; margin: 0 auto 6rem; padding: 0 24px; }
@@ -375,7 +379,7 @@ main { padding-bottom: 1rem; }
   .hd-small { font-size: 18px; }
   .hd-years text { font-size: 18px; }
   .hd-ms text { font-size: 16px; }
-  .frame, .act-open { padding: 0 16px; }
+  .frame, .act-open, .act-page { padding: 0 16px; }
   .frame-lede { grid-template-columns: 1fr; gap: 1rem; }
   .wip-body { grid-template-columns: 1fr; }
   /* phone: the chart sticks to the top on a solid card and the step text slides up from below and then under it,
