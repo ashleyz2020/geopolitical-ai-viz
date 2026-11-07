@@ -44,8 +44,7 @@
       ? "The most expensive training run each year, 2012 to Sep 2026" : "The largest training compute each year, 2012 to Sep 2026";
   }));
 
-  // ---------- Frame 6: Ashley's chip policy strip chart (dots fade in through the .draw class below) ----------
-  policyStrip(document.getElementById("policyStrip"), window.POLICY_EVENTS);
+  // (The Nvidia stock strip chart was removed; the country chart below carries the key policy events instead.)
 
   // ---------- Frame 7: lab bubbles, one cluster or pulled apart by country ----------
   // Starts as one cluster and splits by itself the first time it is on screen, unless the reader has
@@ -78,7 +77,15 @@
   selectYears([2023, 2023]);
 
   // ---------- Frame 5: country share, driven by scroll steps ----------
-  const chart = countryShareChart(document.getElementById("countryShare"), CS);
+  // a few headline US-China moments as numbered markers (kept short so the chart stays readable)
+  const KEY_EVENTS = [
+    { date: "2019-05-15", text: "US blacklists Huawei" },
+    { date: "2022-10-07", text: "US curbs advanced AI chip exports to China" },
+    { date: "2023-10-17", text: "Rules tightened; Nvidia's China chips banned" },
+    { date: "2025-01-20", text: "China's DeepSeek-R1 rivals top US models" },
+    { date: "2025-12-08", text: "US allows Nvidia H200 sales to China" },
+  ];
+  const chart = countryShareChart(document.getElementById("countryShare"), CS, { keyEvents: KEY_EVENTS });
   const steps = document.querySelectorAll("#frame5 .step");
   function enter(i) {
     steps.forEach((s, j) => s.classList.toggle("is-active", i === j));

@@ -97,23 +97,9 @@ for lo, hi, want in [("2020-10-07", "2022-10-07", "13% (21 of 159)"), ("2022-10-
     w = [m for m in M if lo <= m["date"] < hi]
     check(f"Frame 5: China {lo} to {hi}", share(n(w, country="China"), len(w)), want)
 
-# Frame 5 (Ashley's numbers): Nvidia 5-day reaction to US export-control events
-with open(REPO / "data" / "prices" / "NVDA.csv", encoding="utf-8") as f:
-    px = [(r["date"], float(r["close"])) for r in csv.DictReader(f)]
-dates = [d for d, _ in px]
-with open(REPO / "data" / "events.csv", encoding="utf-8") as f:
-    ev = [r["date"] for r in csv.DictReader(f) if r["category"] == "US Export Control"]
-re5 = []
-for d in ev:
-    i = bisect.bisect_left(dates, d)
-    re5.append(px[i + 4][1] / px[i - 1][1] - 1)
-check("Frame 6: export-control events", len(re5), 22)
-check("Frame 6: range and median of 5-day moves",
-      (round(100 * min(re5)), round(100 * max(re5)), round(100 * statistics.median(re5))), (-11, 10, -2))
-
-# Frame 6
+# Frame 6 (main message) and Frame 4 (lab bubbles)
 c = labs(b)
-check("Frame 7: three most active labs 2024-2026", c[:3], [("OpenAI", 50), ("Google", 32), ("Alibaba", 27)])
+check("Frame 6: three most active labs 2024-2026", c[:3], [("OpenAI", 50), ("Google", 32), ("Alibaba", 27)])
 check("Frame 4 chart: labs and lab credits 2024-2026", (len(c), sum(k for _, k in c)), (89, 345))
 home = lab_countries(M)
 by_home = {g: (sum(home[o] == g for o, _ in c), sum(k for o, k in c if home[o] == g)) for g in ("US", "China", "Other")}

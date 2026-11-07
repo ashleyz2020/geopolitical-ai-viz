@@ -190,9 +190,9 @@
     <div class="scrolly">
       <div class="scrolly-graphic">
         <figure class="fig fig-flush draw" id="countryFig">
-          <figcaption class="fig-head"><b>Share of each year's notable AI models, by where they were built</b><span>Hover any year · triangles mark US chip export rules</span></figcaption>
+          <figcaption class="fig-head"><b>Share of each year's notable AI models, by where they were built</b><span>Hover any year · numbered markers are key US–China moments</span></figcaption>
           <div id="countryShare"></div>
-          <p class="fig-src">Source: Epoch AI, Notable AI Models · export-control events: our team's event list. <a href="../country-share/index.html">Full page with data table</a></p>
+          <p class="fig-src">Source: Epoch AI, Notable AI Models · events: our team's US-China chip policy list. <a href="../country-share/index.html">Full page with data table</a></p>
         </figure>
       </div>
       <div class="scrolly-steps">
@@ -214,32 +214,20 @@
             the controls failed, since a lot else changed at the same time.</p>
         </div>
         <div class="step" data-step="3">
-          <p><b>Hover to explore.</b> Any year shows its shares and counts. The triangles under the axis are every US
-            export-control event in our list; hover one to see Nvidia's stock move in the 5 trading days after.</p>
+          <p><b>Hover to explore.</b> Any year shows its shares and counts. The numbered markers are key moments in the
+            US–China chip fight. Each one rattled chip stocks, but China's share of notable models kept climbing, and its best
+            models now trail the US frontier by months, not years.<sup>*</sup></p>
         </div>
       </div>
     </div>
     <p class="fig-src fig-src-out">Source: Epoch AI, Notable AI Models. Export-control events: our team's event list.
       <a href="../country-share/index.html">Full page with data table</a>. Each model counts once: "US" if a US organization built it and no Chinese one did, "China" the other way
       round, "US + China together" if both, "Rest of world" if neither. Hong Kong counts as China.</p>
+    <p class="fig-src fig-src-out"><sup>*</sup>Estimates of how far Chinese AI models lag behind US ones in capability range from about
+      <b>3 months</b> (Kai-Fu Lee of 01.AI, March 2025) to about <b>7 months</b> (Epoch AI's Capabilities Index, average since 2023).
+      Counting models, as this chart does, does not measure how good they are.</p>
   </article>
 
-  <article class="frame" id="frame6">
-    <p class="frame-no">Frame 6 · The policy lever</p>
-    <div class="frame-lede reveal">
-      <div>
-        <h2>Export controls move markets, but China's model output kept climbing</h2>
-        <p class="text">Across the <b>22</b> US export-control events in our list, Nvidia's stock moved anywhere from <b>−11%</b>
-          to <b>+10%</b> in the 5 trading days after. The median move was about <b>−2%</b>.</p>
-      </div>
-      <aside class="stat"><span class="stat-num">−2%</span><span class="stat-cap">median 5-day Nvidia move after a US export-control event</span></aside>
-    </div>
-    <figure class="fig reveal draw" id="policyFig">
-      <figcaption class="fig-head"><b>Nvidia's stock move in the 5 trading days after each US-China chip policy event</b><span>One dot per event. The line in each row is that group's median. Hover or tap a dot for the event</span></figcaption>
-      <div id="policyStrip"></div>
-      <p class="fig-src">Event list and design: Ashley Zheng, from Reuters, Bloomberg, the New York Times, the Financial Times, CNBC and official releases. Move = Nvidia's close 4 trading days after the event, against its close the day before (see Sources). Her full <a href="../chip-policy.html">Chip Policy Shock Map</a> compares Nvidia, AMD, TSMC and Google.</p>
-    </figure>
-  </article>
 </section>
 
 <!-- ================= 4. MAIN MESSAGE ================= -->
@@ -250,7 +238,7 @@
     <h2 class="act-big">Put it together.</h2>
   </div>
   <article class="frame" id="frame7">
-    <p class="frame-no">Frame 7</p>
+    <p class="frame-no">Frame 6</p>
     <h2 class="big reveal">A few <span class="c-us">US</span> and <span class="c-china">Chinese</span> companies now build the AI that matters</h2>
     <div class="msg-stats reveal">
       <p><b>91%</b><span>of notable models since 2024 had a US or Chinese developer (262 of 289)</span></p>
@@ -268,7 +256,7 @@
     <h2 class="act-big">The trend isn't fixed.</h2>
   </div>
   <article class="frame" id="frame8">
-    <p class="frame-no">Frame 8</p>
+    <p class="frame-no">Frame 7</p>
     <h2 class="reveal">What can change this</h2>
     <ol class="takeaways reveal">
       <li><b>Give universities shared public computing power.</b> The NSF's National AI Research Resource pilot, started in
@@ -314,8 +302,8 @@
         <li>Epoch AI, Notable AI Models (downloaded Oct 3, 2026).</li>
         <li>Our list of US-China chip policy events, from Reuters, Bloomberg, the New York Times, the Financial Times, CNBC and
           official releases.</li>
-        <li>Nvidia daily prices from Yahoo Finance. A 5-day reaction is the close 4 trading days after the event divided by the
-          close before it, minus 1.</li>
+        <li>Capability gap: Epoch AI, "Chinese AI models have lagged the US frontier by 7 months on average since 2023"; Kai-Fu Lee
+          interview with Reuters, March 2025 ("about three months").</li>
       </ul>
     </div>
   </div>
@@ -333,8 +321,6 @@
 <script src="../country-share/country_share_chart.js"></script>
 <script src="js/labs_per_year.js"></script>
 <script src="js/lab_clusters.js"></script>
-<script src="data/policy_events.js"></script>
-<script src="js/policy_strip.js"></script>
 <script src="data/frontier.js"></script>
 <script src="js/frontier.js"></script>
 <script src="js/hero_dots.js"></script>

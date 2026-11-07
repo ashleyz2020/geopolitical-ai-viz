@@ -5,6 +5,9 @@
 //   chart.setStep(2);          // story steps: 0 overview, 1 focus China, 2 before/after the controls
 //   chart.setMode("stack");    // "lines" (default) or "stack" (100% stacked areas)
 //
+// opts.keyEvents (optional): a short list of { date, text } drawn as numbered markers with a key under
+// the chart, in place of the export-control triangles. The story page uses it for a few headline events.
+//
 // One state object drives the drawing. Every interaction (hover, legend click, mode
 // buttons, story steps) changes the state and then calls draw().
 function countryShareChart(root, data, opts = {}) {
@@ -15,6 +18,7 @@ function countryShareChart(root, data, opts = {}) {
   const W = Math.round(Math.max(520, Math.min(900, root.clientWidth || 900))), H = opts.height || 440, m = { t: 30, r: 170, b: 64, l: 54 };
 
   const state = { mode: "lines", focus: null, step: 0, hoverYear: null };
+  const KEY = opts.keyEvents || null;
   const years = data.years.map(d => ({ ...d, share: Object.fromEntries(GROUPS.map(g => [g, d[g] / d.total])) }));
   const last = years[years.length - 1];
 
@@ -31,13 +35,15 @@ function countryShareChart(root, data, opts = {}) {
   root.innerHTML = `
     <div class="csc-controls">
       <div class="csc-legend" role="group" aria-label="Highlight a country group"></div>
-      <span class="csc-evkey"><svg width="12" height="10" aria-hidden="true"><path d="M6,1 L11,9 L1,9 Z"></path></svg> US chip export rule (hover)</span>
+      ${KEY ? `<span class="csc-evkey"><i class="csc-kev-dot" aria-hidden="true">1</i> key US–China moments (hover)</span>`
+        : `<span class="csc-evkey"><svg width="12" height="10" aria-hidden="true"><path d="M6,1 L11,9 L1,9 Z"></path></svg> US chip export rule (hover)</span>`}
       <div class="csc-mode" role="group" aria-label="Chart type">
         <button type="button" data-mode="lines" aria-pressed="true">Lines</button>
         <button type="button" data-mode="stack" aria-pressed="false">Stacked share</button>
       </div>
     </div>
     <svg class="csc-svg" viewBox="0 0 ${W} ${H}" role="img"></svg>
+    ${KEY ? `<ol class="csc-kev-list">${KEY.map((e, i) => `<li><i class="csc-kev-dot">${i + 1}</i><b>${fmtDate(e.date).replace(/ \d+,/, "")}</b> ${e.text}</li>`).join("")}</ol>` : ""}
     <div class="csc-tip" role="status" aria-live="polite"></div>`;
   const svg = d3.select(root).select("svg.csc-svg");
   svg.attr("aria-label", `Line chart of each country group's share of notable AI models per year, ${years[0].year} to ${last.year}. ` +
@@ -74,14 +80,25 @@ function countryShareChart(root, data, opts = {}) {
   svg.append("text").attr("class", "csc-axis-title").attr("x", (m.l + W - m.r) / 2).attr("y", H - 8)
     .attr("text-anchor", "middle").text(`year the model was published (*${last.year} runs through ${fmtDate(data.lastDate)})`);
 
-  // Oct 2022 export-control marker, always on
+  // Oct 2022 export-control marker, always on (with key events it becomes marker 2 instead of a text label)
   gCtrl.append("line").attr("x1", x(controlsX)).attr("x2", x(controlsX)).attr("y1", m.t - 8).attr("y2", H - m.b);
-  gCtrl.append("text").attr("x", x(controlsX) - 6).attr("y", m.t - 14).attr("text-anchor", "end")
+  if (!KEY) gCtrl.append("text").attr("x", x(controlsX) - 6).attr("y", m.t - 14).attr("text-anchor", "end")
     .html(`<tspan font-weight="700">Oct 7, 2022:</tspan> US limits AI chip exports to China`);
+  // key events: a faint guide line and a numbered marker at the top of the plot, hover for the event
+  if (KEY) {
+    const gk = gEvt.selectAll("g.csc-kev").data(KEY).join("g").attr("class", "csc-kev")
+      .attr("transform", e => `translate(${x(dec(e.date))},0)`)
+      .on("mouseenter", (ev, e) => showTip(ev, `<b>${fmtDate(e.date)}</b><br>${e.text}`))
+      .on("mousemove", ev => moveTip(ev))
+      .on("mouseleave", hideTip);
+    gk.filter(e => e.date !== data.controls).append("line").attr("y1", m.t - 2).attr("y2", H - m.b);
+    gk.append("circle").attr("cy", m.t - 14).attr("r", 9);
+    gk.append("text").attr("y", m.t - 14).attr("dy", "0.35em").attr("text-anchor", "middle").text((e, i) => i + 1);
+  }
 
   // the other US export-control events, as small ticks on the time axis (hover for details)
   const evY = H - m.b + 4;
-  gEvt.selectAll("path").data(data.events).join("path")
+  gEvt.selectAll("path").data(KEY ? [] : data.events).join("path")
     .attr("transform", e => `translate(${x(dec(e.date))},${evY})`)
     .attr("d", "M0,0 L5,8 L-5,8 Z")
     .attr("class", e => e.date === data.controls ? "csc-ev main" : "csc-ev")

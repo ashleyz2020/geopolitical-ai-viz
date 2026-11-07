@@ -67,6 +67,16 @@
 .csc-muted { color: var(--ink-2); }
 .csc-evkey { font-size: 13px; color: var(--ink-2); margin-right: auto; }
 .csc-evkey path { fill: var(--ink-3); }
+/* numbered key events (story page) */
+.csc-kev { cursor: pointer; }
+.csc-kev line { stroke: var(--ink-3); stroke-width: 1; stroke-dasharray: 2 4; opacity: .7; }
+.csc-kev circle { fill: var(--ink); stroke: var(--surface, #fff); stroke-width: 2; }
+.csc-kev text { font-size: 11px; font-weight: 700; fill: var(--surface, #fff); pointer-events: none; }
+.csc-kev:hover circle { fill: var(--c-china); }
+.csc-kev-dot { display: inline-grid; place-items: center; width: 17px; height: 17px; margin-right: .4rem; border-radius: 50%;
+  background: var(--ink); color: var(--surface, #fff); font: 700 10.5px/1 var(--csc-font, sans-serif); font-style: normal; vertical-align: 1px; }
+.csc-kev-list { list-style: none; margin: .5rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .35rem 1.2rem; font-size: 13px; color: var(--ink-2); }
+.csc-kev-list b { color: var(--ink); font-weight: 600; margin-right: .2rem; }
 @media (max-width: 600px) {
   .csc button { font-size: 12px; padding: .15rem .5rem; }
   .csc-evkey { font-size: 12px; }
