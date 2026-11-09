@@ -10,10 +10,10 @@ internet needed; Google Fonts load when online and fall back to Georgia/Helvetic
 
 | Section | Part of the chip | Opens | Lights up in |
 |---|---|---|---|
-| Who builds AI | the raised metal lid with the AMD RYZEN logo | `story/index.html#frame2` | green `#5bd178` (universities) |
-| The compute race | the glowing die under the lid | `story/index.html#frame3` | amber `#f2b84b` (companies) |
-| The field is narrowing | the floor of the window around the die | `story/index.html#frame4` | white `#e8ecf6` |
-| US vs China | the left and right sides of the white frame | `story/index.html#frame5` | blue `#3987e5` (US, left) and red `#e66767` (China, right) |
+| Who builds AI | the raised metal lid with the AMD RYZEN logo | `story/index.html#frame1` (Frame 1) | green `#8fd16a` (universities) |
+| The compute race | the glowing die under the lid | `story/index.html#frame3` (Frame 3) | amber `#f2b84b` (companies) |
+| The field is narrowing | the floor of the window around the die | `story/index.html#frame4` (Frame 2) | white `#e8ecf6` |
+| US vs China | the left and right sides of the white frame | `story/index.html#race` (start of section 3) | blue `#3987e5` (US, left) and salmon `#f0807b` (China, right) |
 | Chip policy | the layered outer edge (glowing strips and lights), and the frame's front and back | `chip-policy.html` | violet `#b6a8ff` (US + China) |
 
 When a section is lit (pointing at its part, or hovering or focusing its menu row), its part takes on the section
@@ -41,13 +41,24 @@ There are no numbered markers on the chip. Navigation is in plain words:
 **Data on the chip** (explained on the page under "What the glow means"):
 
 - The blue bar on the frame's left side runs 57% of the way from the front edge to the back: the US share of notable
-  models in 2024 to 2026 (166 of 289). The red bar on the right side runs 32%: China (92 of 289). Each bar sits in a
+  models in 2024 to 2026 (166 of 289). The salmon bar on the right side runs 32%: China (92 of 289). Each bar sits in a
   dark slot that is the full 100%. These are computed from `country-share/data/country_share.js`, so they update if
   the data is rebuilt.
 - When the page opens, the die and the edge lights pulse once for each of the 22 US export-control events in
   `data/events.csv`, and the line under the chip names each one.
 
-Every number on the cards is one the story already uses and `scripts/check_story_numbers.py` verifies.
+Every number on the cards is one the story already uses and `scripts/check_story_numbers.py` verifies, except the
+Chip policy card's Nvidia range, which comes from the event data in `country-share/data/country_share.js`.
+
+**Story links and frame ids.** Since the Nov 2026 story restructure, the story's element ids keep their original
+frame numbers while the visible "Frame N" labels follow the new order (`#frame4` is shown as Frame 2, `#frame3` as
+Frame 3, and so on; the old `#frame2` and `#frame6` no longer exist). The links above point at ids, so if the story is
+reordered again, check `SECTIONS` in `chip/chip.js`. The chip's section order (who, compute, narrow, race, policy)
+was not changed to match the story's new order (shift, narrowing, cost, two countries).
+
+**Colors.** The section colors follow the story's red-green-safe palette (Nov 2026): universities `#3b8a12` (text and
+glow `#8fd16a`), companies `#eca738` (`#f2b84b`), US `#3987e5`, China `#f0807b`. Chip policy keeps its violet `#b6a8ff`;
+in the story itself, magenta `#c34994` now means "both" (US + China, or university + company).
 
 Glow: the die circuitry, the two edge strips and the row of edge lights glow cyan, with a soft cyan haze around the
 die and under the chip, and a bloom pass that only catches the glowing parts (the silver frame and the lid stay
