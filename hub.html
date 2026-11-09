@@ -66,7 +66,7 @@ h1{
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;flex:1}
 .card{
   position:relative;display:flex;flex-direction:column;justify-content:flex-end;
-  min-height:300px;aspect-ratio:4/3.4;border-radius:18px;overflow:hidden;isolation:isolate;
+  min-height:clamp(260px,23vw,330px);border-radius:18px;overflow:hidden;isolation:isolate;
   text-decoration:none;color:inherit;background:var(--card);
   border:1px solid var(--line);
   opacity:0;transform:translateY(28px) scale(.97);filter:blur(6px);
@@ -127,11 +127,11 @@ footer{margin-top:36px;display:flex;flex-wrap:wrap;justify-content:space-between
 footer a{color:var(--ink-2);text-decoration:none;border-bottom:1px solid var(--line)}
 footer a:hover{color:var(--cyan)}
 
-@media (max-width:1180px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))} .card{aspect-ratio:16/10}}
+@media (max-width:1180px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))} .card{min-height:260px}}
 @media (max-width:640px){
   .wrap{padding:36px 16px 28px}
   .grid{grid-template-columns:1fr;gap:14px}
-  .card{aspect-ratio:auto;min-height:220px}
+  .card{min-height:220px}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition:none!important}
@@ -216,11 +216,13 @@ document.getElementById("credits").textContent = TILES.map((t) => t.credit).join
 /* Reveal tiles one by one (row by row, left to right). Each waits briefly for its image. */
 const cards = [...grid.children];
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const loaded = (id) => new Promise((res) => { const im = new Image(); im.onload = im.onerror = res; im.src = imgUrl(id, 900); setTimeout(res, 1200); });
+// start every photo at once; each tile waits at most 350 ms for its own photo, so a slow or blocked image host never leaves the grid empty
+const pre = TILES.map((t) => new Promise((res) => { const im = new Image(); im.onload = im.onerror = res; im.src = imgUrl(t.img, 900); }));
+const loaded = (i) => Promise.race([pre[i], new Promise((r) => setTimeout(r, 350))]);
 (async () => {
   await new Promise((r) => setTimeout(r, reduce ? 0 : 500));
   for (let i = 0; i < cards.length; i++) {
-    await loaded(TILES[i].img);
+    await loaded(i);
     cards[i].classList.add("in");
     await new Promise((r) => setTimeout(r, reduce ? 0 : 180));
   }

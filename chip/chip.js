@@ -47,13 +47,13 @@
   // Five sections. Numbers in "take" are the story's own (checked by scripts/check_story_numbers.py);
   // the US/China shares and the event count are computed from the data file above.
   var SECTIONS = {
-    who: { n: 1, name: 'Who builds AI', where: 'Story · frame 2', href: 'story/index.html#frame2', color: '#1f9d3a', text: '#5bd178',
+    who: { n: 1, name: 'Who builds AI', where: 'Story · frame 1', href: 'story/index.html#frame1', color: '#3b8a12', text: '#8fd16a',
       take: 'Models built by <b>universities alone</b> fell from <b>46%</b> of notable models in 2012 to 2016 to <b>2%</b> in 2024 to 2026.' },
-    compute: { n: 2, name: 'The compute race', where: 'Story · frame 3', href: 'story/index.html#frame3', color: '#e8a317', text: '#f2b84b',
+    compute: { n: 2, name: 'The compute race', where: 'Story · frame 3', href: 'story/index.html#frame3', color: '#eca738', text: '#f2b84b',
       take: 'The most expensive training run went from about <b>$2 million</b> (GPT-3, 2020) to about <b>$388 million</b> (Grok 4, 2025).' },
-    narrow: { n: 3, name: 'The field is narrowing', where: 'Story · frame 4', href: 'story/index.html#frame4', color: '#d9e2f5', text: '#e8ecf6',
+    narrow: { n: 3, name: 'The field is narrowing', where: 'Story · frame 2', href: 'story/index.html#frame4', color: '#d9e2f5', text: '#e8ecf6',
       take: '<b>119 labs</b> released at least one notable model in 2023. Only <b>43</b> did in 2025.' },
-    race: { n: 4, name: 'US vs China', where: 'Story · frame 5', href: 'story/index.html#frame5', color: '#3987e5', text: '#7fb3f5',
+    race: { n: 4, name: 'US vs China', where: 'Story · section 3', href: 'story/index.html#race', color: '#3987e5', text: '#7fb3f5',
       take: '<span class="c-china">China\'s</span> share of notable models rose from <b>' + pct(CN_OLD.p) + '</b> in 2012 to 2016 to <b>' +
         pct(CN.p) + '</b> in 2024 to 2026. The <span class="c-us">US</span> share was <b>' + pct(US.p) + '</b>.' },
     policy: { n: 5, name: 'Chip policy', where: 'Shock map', href: 'chip-policy.html', color: '#b6a8ff', text: '#c9beff',
@@ -77,12 +77,12 @@
     { sec: 'compute', parts: ['die', 'wall'], pin: [0.18, 0.36, 0.5], below: true },                   // the glowing die under it
     { sec: 'narrow', parts: ['floor', 'frame_wall'], pin: [-0.92, 0.35, 0.6] },          // the window's floor around the die
     { sec: 'race', parts: [], pin: [-1.45, 0.385, -0.72], color: '#3987e5', level: US.p },  // left side of the frame: US
-    { sec: 'race', parts: [], pin: [1.45, 0.385, -0.72], color: '#e66767', level: CN.p },   // right side of the frame: China
+    { sec: 'race', parts: [], pin: [1.45, 0.385, -0.72], color: '#f0807b', level: CN.p },   // right side of the frame: China
     { sec: 'policy', parts: ['layer_top', 'layer_mid', 'layer_base', 'strip_top', 'strip_low', 'edge_lights'],
       pin: [1.05, 0.1, 1.08] },                                                              // the layered outer edge, and the frame's front and back
   ];
   // the color each part lights up in when its section is hovered, focused or toured
-  ['#5bd178', '#f2b84b', '#e8ecf6', '#3987e5', '#e66767', '#b6a8ff'].forEach(function (c, i) { REGIONS[i].lit = c; });
+  ['#8fd16a', '#f2b84b', '#e8ecf6', '#3987e5', '#f0807b', '#b6a8ff'].forEach(function (c, i) { REGIONS[i].lit = c; });
   function litOf(sec) { return REGIONS.filter(function (r) { return r.sec === sec; })[0].lit; }
   var PART_REGION = {};
   REGIONS.forEach(function (r, i) { r.parts.forEach(function (p) { PART_REGION[p] = i; }); });
@@ -99,7 +99,7 @@
   ORDER.forEach(function (key) {
     var s = SECTIONS[key];
     var li = document.createElement('li');
-    var dot = key === 'race' ? ';--sd:linear-gradient(90deg, #3987e5 50%, #e66767 50%);--sl:linear-gradient(180deg, #3987e5 50%, #e66767 50%)' : '';
+    var dot = key === 'race' ? ';--sd:linear-gradient(90deg, #3987e5 50%, #f0807b 50%);--sl:linear-gradient(180deg, #3987e5 50%, #f0807b 50%)' : '';
     li.innerHTML = '<a class="sec" href="' + s.href + '" data-sec="' + key + '" style="--sc:' + litOf(key) + dot + '">' +
       '<span class="sec-dot" aria-hidden="true"></span><span class="sec-name">' + s.name + '</span>' +
       '<span class="sec-take">' + s.short + '</span></a>';
@@ -224,7 +224,7 @@
     uDim: { value: 1 },
     // the two data bars: [xMin, xMax, zBack (end of the bar), zFront (start)], their colors, and how far they have grown (0..1)
     uBar: { value: [new T.Vector4(), new T.Vector4()] },
-    uBarCol: { value: [new T.Color('#3987e5'), new T.Color('#e66767')] },
+    uBarCol: { value: [new T.Color('#3987e5'), new T.Color('#f0807b')] },
     uBarGrow: { value: 1 },
   };
   [[3, -BAR_X], [4, BAR_X]].forEach(function (b, k) {
@@ -489,7 +489,7 @@
     var s = SECTIONS[sec];
     if (how === 'touch') {
       // the preview card: below the chip on phones, so it never covers it
-      card.style.setProperty('--sb', sec === 'race' ? 'linear-gradient(90deg, #3987e5 50%, #e66767 50%)' : s.color);
+      card.style.setProperty('--sb', sec === 'race' ? 'linear-gradient(90deg, #3987e5 50%, #f0807b 50%)' : s.color);
       card.style.setProperty('--st', s.text);
       $('cardKicker').textContent = s.where;
       $('cardName').textContent = s.name;

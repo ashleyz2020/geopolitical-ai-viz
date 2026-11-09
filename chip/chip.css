@@ -8,9 +8,9 @@
   --f-display: "Fraunces", Georgia, "Times New Roman", serif;
   --f-body: "Source Sans 3", "Helvetica Neue", Helvetica, Arial, sans-serif;
   /* chart palette (dark) */
-  --c-us: #3987e5; --c-china: #e66767; --c-joint: #b6a8ff; --c-acad: #1f9d3a; --c-mix: #2ec4a6; --c-ind: #e8a317; --c-other: #5f6880;
+  --c-us: #3987e5; --c-china: #f0807b; --c-joint: #c34994; --c-acad: #3b8a12; --c-mix: #c34994; --c-ind: #eca738; --c-other: #5f6880;
   /* text versions, at least 4.5:1 on navy */
-  --t-us: #7fb3f5; --t-china: #ff9090; --t-acad: #5bd178; --t-ind: #f2b84b; --t-joint: #c9beff;
+  --t-us: #7fb3f5; --t-china: #ff9a94; --t-acad: #8fd16a; --t-ind: #f2b84b; --t-joint: #c9beff;
 }
 * { box-sizing: border-box; }
 html { background: var(--navy); }
