@@ -80,6 +80,49 @@ circle.other-c{stroke-width:1}
   background:rgba(11,21,48,.85);border:1px solid var(--line-hi);font:700 12px/1 var(--f-body);letter-spacing:.08em;color:var(--ink);opacity:0;pointer-events:none;transition:opacity .3s}
 .reset.show{opacity:1;pointer-events:auto}
 .reset:hover,.reset:focus-visible{border-color:var(--cyan);color:#fff}
+/* "Where AI comes from" layer */
+:root{--ms:#ffe600}
+.tools{position:absolute;top:18px;right:18px;z-index:2;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.layer-btn{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:rgba(11,21,48,.88);
+  border:1px solid var(--line-hi);font:700 12.5px/1 var(--f-body);color:var(--ink);transition:background .25s,color .25s,box-shadow .25s}
+.layer-btn i{width:9px;height:9px;border-radius:50%;background:var(--ms);box-shadow:0 0 8px var(--ms)}
+.layer-btn:hover,.layer-btn:focus-visible{box-shadow:0 0 0 4px rgba(255,230,0,.18)}
+.layer-btn[aria-pressed="true"]{background:var(--ms);color:#0b1530;border-color:var(--ms)}
+.layer-btn[aria-pressed="true"] i{background:#0b1530;box-shadow:none}
+.zbtns{display:none;flex-direction:column;border-radius:10px;overflow:hidden;border:1px solid var(--line-hi)}
+.exploring .zbtns{display:flex}
+.zbtns button{all:unset;cursor:pointer;width:32px;height:30px;text-align:center;font:700 17px/30px var(--f-body);background:rgba(11,21,48,.9);color:var(--ink)}
+.zbtns button:hover,.zbtns button:focus-visible{color:#fff;background:#1d2d5c}
+.zbtns button+button{border-top:1px solid var(--line)}
+.ehint{position:absolute;left:18px;bottom:46px;z-index:2;padding:6px 10px;border-radius:8px;background:rgba(11,21,48,.85);font-size:12px;color:var(--ink-2);display:none}
+.exploring .ehint{display:block}
+.exploring .tag .stat,.exploring .arc{opacity:0}
+.exploring .tag{opacity:.4}
+.exploring .focus-c .shape{fill:#22346a!important;stroke-width:1.4!important}
+.exploring .halo{opacity:.18!important;animation:none!important}
+.bub{cursor:pointer;outline:none}
+.bub circle.b{stroke:#fff;stroke-width:1.2;fill-opacity:.82;transition:fill-opacity .2s,stroke-width .2s}
+.bub:hover circle.b,.bub:focus-visible circle.b,.bub.on circle.b{stroke-width:2.6;fill-opacity:1}
+.bub text.n{font:700 11px var(--f-body);fill:#fff;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.bub .star{fill:var(--ms);stroke:#0b1530;stroke-width:1.2}
+.bub text.ml{font:700 12px var(--f-body);fill:var(--ms);paint-order:stroke;stroke:rgba(11,21,48,.95);stroke-width:4px;pointer-events:none}
+.mslist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.mslist button,.mslist .off{all:unset;box-sizing:border-box;display:grid;grid-template-columns:44px 1fr auto;gap:8px;align-items:baseline;width:100%;padding:8px 10px;border-radius:9px;border:1px solid var(--line);font-size:13px;color:var(--ink-2)}
+.mslist button{cursor:pointer;background:rgba(255,230,0,.06);border-color:rgba(255,230,0,.35);color:var(--ink)}
+.mslist button:hover,.mslist button:focus-visible{border-color:var(--ms);background:rgba(255,230,0,.12)}
+.mslist b{color:#fff}
+.mslist time{color:var(--ink-3);font-variant-numeric:tabular-nums}
+.mslist small{color:var(--ink-3);font-size:11.5px}
+.mslist button small{color:var(--ms)}
+.mods{list-style:none;margin:0;padding:0;font-size:13px;color:var(--ink-2)}
+.mods li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px solid var(--line)}
+.mods li.m b{color:var(--ms)}
+.labs-in{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.labs-in button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;justify-content:space-between;width:100%;padding:9px 11px;border-radius:9px;border:1px solid var(--line);font-size:13.5px;color:#fff}
+.labs-in button:hover,.labs-in button:focus-visible{border-color:var(--line-hi);background:rgba(20,40,80,.45)}
+.labs-in small{color:var(--ink-3);white-space:nowrap;margin-left:10px}
+.src{font-size:12.5px;color:var(--ink-2);margin:0 0 14px}
+.src a{color:var(--cyan)}
 @keyframes flow{to{stroke-dashoffset:-20}}
 .tag{pointer-events:none}
 .tag .name{font:700 13px var(--f-body);letter-spacing:.2em;text-transform:uppercase;fill:#fff;paint-order:stroke;stroke:rgba(11,21,48,.9);stroke-width:4px}
@@ -156,6 +199,11 @@ circle.other-c{stroke-width:1}
   <div class="layout">
     <div class="box mapbox">
       <button class="reset" id="reset" type="button">← World view</button>
+      <div class="tools">
+        <button class="layer-btn" id="layerBtn" type="button" aria-pressed="false"><i aria-hidden="true"></i>Where AI comes from</button>
+        <div class="zbtns" role="group" aria-label="Zoom"><button type="button" id="zIn" aria-label="Zoom in">+</button><button type="button" id="zOut" aria-label="Zoom out">−</button></div>
+      </div>
+      <p class="ehint" id="ehint">Scroll or pinch to zoom · drag to move around · click a circle</p>
       <svg id="map" role="group" aria-label="World map. The United States and China are highlighted and can be selected. Other countries in the data can be clicked too."></svg>
       <div class="legend">
         <span><i style="background:var(--us)"></i>United States</span>
@@ -177,6 +225,7 @@ circle.other-c{stroke-width:1}
 <script src="data/dashboard_data.js"></script>
 <script src="prototype-who-builds/data/who_builds.js"></script>
 <script src="data/country_index.js"></script>
+<script src="data/lab_map.js"></script>
 <script>
 /* ------------------------------------------------------------
    All counts are computed from the project's data files, so they
@@ -367,15 +416,175 @@ function renderCountry(c) {
   document.getElementById("closeP").addEventListener("click", () => select(null));
 }
 
+/* ---------- "Where AI comes from" layer: labs placed at their city ---------- */
+const LM = window.LAB_MAP;
+const MS_BY = new Map(LM.milestones.map((m) => [m.name, m]));
+const BCOL = { US: "var(--us)", China: "var(--cn)", Other: "#8f86d8" };
+let layerOn = false;
+let picked = new Set(); // labs shown in the panel, kept highlighted as clusters re-form
+const mapbox = document.querySelector(".mapbox");
+const layerBtn = document.getElementById("layerBtn");
+
+function renderLayerIntro() {
+  picked = new Set();
+  const [usP, usT] = LM.coverage.US, [cnP, cnT] = LM.coverage.China;
+  const placedMs = LM.milestones.filter((m) => m.placed.length).length;
+  panel.innerHTML = `<div class="swap">
+    <div class="flagline" style="color:var(--ms)"><i style="background:var(--ms)"></i>Map layer</div>
+    <h2>Where AI comes from</h2>
+    <p class="sub">Each circle is a lab, placed in its city and sized by how many notable models it worked on. Nearby labs merge into one circle; zoom in to split them. Yellow stars mark the story's milestone models.</p>
+    <div class="stats">
+      <div class="stat"><div class="v">${usP}<small style="font-size:13px"> / ${usT}</small></div><div class="l">US-only models placed</div></div>
+      <div class="stat"><div class="v">${cnP}<small style="font-size:13px"> / ${cnT}</small></div><div class="l">China-only models placed</div></div>
+      <div class="stat"><div class="v">${placedMs}<small style="font-size:13px"> / ${LM.milestones.length}</small></div><div class="l">milestone models placed</div></div>
+    </div>
+    <h3>Milestone models</h3>
+    <ul class="mslist">${LM.milestones.map((m, i) => m.placed.length
+      ? `<li><button data-ms="${i}"><time>${m.year}</time><span><b>${esc(m.label)}</b> · ${esc(m.placed.join(", "))}</span><small>Fly there →</small></button></li>`
+      : `<li><div class="off"><time>${m.year}</time><span><b>${esc(m.label)}</b> · ${esc(m.labs.join(", "))}</span><small>no location yet</small></div></li>`).join("")}</ul>
+    <p class="note">Our data (Epoch AI) only records each lab's country. So far a lab is placed only when its city is part of its own name, like "UC Berkeley" or "Shanghai AI Lab". Labs such as OpenAI, Google and Alibaba will appear once the team adds a sourced location for them.</p>
+  </div>`;
+  panel.querySelectorAll("button[data-ms]").forEach((b) => b.addEventListener("click", () => {
+    const m = LM.milestones[+b.dataset.ms];
+    const items = LM.places.filter((p) => m.placed.includes(p.lab));
+    flyTo(items, 7);
+    renderPlace(items.length === 1 ? items[0] : items);
+  }));
+}
+
+function renderPlace(x) {
+  const items = Array.isArray(x) ? x : [x];
+  picked = new Set(items.map((p) => p.lab));
+  d3.selectAll(".bub").classed("on", (c) => c.items.some((q) => picked.has(q.p.lab)));
+  if (items.length > 1) {
+    const cities = [...new Set(items.map((p) => p.city))];
+    panel.innerHTML = `<div class="swap">
+      <button class="close" id="closeP" aria-label="Back to the layer overview">✕ Close</button>
+      <div class="flagline" style="color:var(--ms)"><i style="background:var(--ms)"></i>${items.length} labs here</div>
+      <h2>${esc(list(cities))}</h2>
+      <p class="sub">${esc(list([...new Set(items.map((p) => p.countryName))]))}</p>
+      <ul class="labs-in">${items.map((p, i) => `<li><button data-i="${i}"><span>${p.ms.length ? "★ " : ""}${esc(p.lab)}</span><small>${p.models.length} model${p.models.length === 1 ? "" : "s"}</small></button></li>`).join("")}</ul>
+    </div>`;
+    panel.querySelectorAll("button[data-i]").forEach((b) => b.addEventListener("click", () => renderPlace(items[+b.dataset.i])));
+  } else {
+    const p = items[0];
+    const mods = p.models.slice().sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+    const src = p.fromName ? `Location: the city in the lab's own name in Epoch AI's data (map point = city centre).`
+      : /^https?:\/\//.test(p.source) ? `Location source: <a href="${esc(p.source)}" target="_blank" rel="noopener">${esc(p.source.replace(/^https?:\/\//, "").slice(0, 60))}</a>`
+      : `Location source: ${esc(p.source)}`;
+    panel.innerHTML = `<div class="swap">
+      <button class="close" id="closeP" aria-label="Back to the layer overview">✕ Close</button>
+      <div class="flagline" style="color:var(--ms)"><i style="background:var(--ms)"></i>Lab</div>
+      <h2>${esc(p.lab)}</h2>
+      <p class="sub">${esc([p.city, p.region, p.countryName].filter((v, i, a) => v && a.indexOf(v) === i).join(", "))}</p>
+      <p class="src">${src}</p>
+      <div class="stats">
+        <div class="stat"><div class="v">${p.models.length}</div><div class="l">notable models</div></div>
+        <div class="stat"><div class="v">${p.ms.length}</div><div class="l">milestone models</div></div>
+        <div class="stat"><div class="v">${d3.min(mods, (m) => m[1])}–${d3.max(mods, (m) => m[1])}</div><div class="l">years active</div></div>
+      </div>
+      ${p.ms.length ? `<h3>Milestones</h3><ul class="mods">${p.ms.map((n) => { const m = MS_BY.get(n); return `<li class="m"><span><b>★ ${esc(m.label)}</b> — ${esc(m.why)}</span><span>${m.year}</span></li>`; }).join("")}</ul>` : ""}
+      <h3>Notable models</h3>
+      <ul class="mods">${mods.slice(0, 10).map(([n, y]) => `<li${MS_BY.has(n) ? ' class="m"' : ""}><span>${MS_BY.has(n) ? "<b>★ " + esc(n) + "</b>" : esc(n)}</span><span>${y}</span></li>`).join("")}</ul>
+      ${mods.length > 10 ? `<p class="src" style="margin-top:8px">and ${mods.length - 10} more. See them all in the <a href="prototype-who-builds/index.html#labs">lab explorer</a>.</p>` : ""}
+    </div>`;
+  }
+  document.getElementById("closeP").addEventListener("click", () => { picked = new Set(); d3.selectAll(".bub").classed("on", false); renderLayerIntro(); });
+  if (matchMedia("(max-width:1080px)").matches) panel.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function setLayer(on, fromHash) {
+  layerOn = on;
+  layerBtn.setAttribute("aria-pressed", on);
+  mapbox.classList.toggle("exploring", on);
+  svg.style("touch-action", on ? "none" : null); // while exploring, pinch and drag move the map instead of the page
+  if (view) drawBubbles(d3.zoomTransform(svg.node()));
+  if (!current) on ? renderLayerIntro() : renderIntro();
+  if (!fromHash && !current) history.replaceState(null, "", on ? "#where" : location.pathname + location.search);
+}
+layerBtn.addEventListener("click", () => setLayer(!layerOn));
+
+// zoom so that every lab in `items` is in view
+function flyTo(items, kMin) {
+  const pts = items.map((p) => view.proj([p.lon, p.lat]));
+  const [x0, x1] = d3.extent(pts, (d) => d[0]), [y0, y1] = d3.extent(pts, (d) => d[1]);
+  const span = Math.max((x1 - x0) / view.W, (y1 - y0) / view.H, 1e-6);
+  const k = span < 0.002 ? Math.max(kMin || 1, 8) : Math.max(kMin || 1, Math.min(40, 0.6 / span)); // one spot: city-level zoom
+  const t = d3.zoomIdentity.translate(view.W / 2, view.H / 2).scale(k).translate(-(x0 + x1) / 2, -(y0 + y1) / 2);
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  (reduce ? svg : svg.transition().duration(950).ease(d3.easeCubicInOut)).call(view.zoom.transform, t);
+}
+
+// labs in screen space, merged into clusters when their circles would overlap
+const rad = (n) => 4.5 + 2.6 * Math.sqrt(n);
+function clusterAt(t) {
+  const out = [];
+  for (const p of LM.places) {
+    const [x, y] = t.apply(view.proj([p.lon, p.lat])), n = p.models.length;
+    const c = out.find((c) => Math.hypot(c.x - x, c.y - y) < c.r + rad(n) * 0.5 + 3);
+    if (c) { c.x = (c.x * c.n + x * n) / (c.n + n); c.y = (c.y * c.n + y * n) / (c.n + n); c.n += n; c.r = rad(c.n); c.items.push({ p, x, y }); }
+    else out.push({ x, y, n, r: rad(n), items: [{ p, x, y }] });
+  }
+  out.forEach((c) => {
+    const by = d3.rollup(c.items, (v) => d3.sum(v, (q) => q.p.models.length), (q) => q.p.country);
+    c.country = [...by].sort((a, b) => b[1] - a[1])[0][0];
+    c.ms = [...new Set(c.items.flatMap((q) => q.p.ms.map((n) => MS_BY.get(n).label)))];
+    c.key = c.items.map((q) => q.p.lab).sort().join("|");
+  });
+  return out.sort((a, b) => b.r - a.r);
+}
+
+function bubbleTip(e, c) {
+  const labs = c.items.map((q) => q.p);
+  const cities = [...new Set(labs.map((p) => p.city))];
+  tip.innerHTML = labs.length === 1
+    ? `<b>${esc(labs[0].lab)}</b><br>${esc(labs[0].city)} · ${labs[0].models.length} notable model${labs[0].models.length === 1 ? "" : "s"}${c.ms.length ? `<br><span style="color:var(--ms)">★ ${esc(c.ms.join(", "))}</span>` : ""}`
+    : `<b>${labs.length} labs</b> in ${esc(list(cities.slice(0, 4)))}${cities.length > 4 ? " and more" : ""}${c.ms.length ? `<br><span style="color:var(--ms)">★ ${esc(c.ms.join(", "))}</span>` : ""}<br><span style="color:var(--cyan)">Click to zoom in</span>`;
+  tip.style.left = Math.min(e.clientX + 14, innerWidth - 250) + "px"; tip.style.top = e.clientY + 14 + "px"; tip.classList.add("show");
+}
+
+function openCluster(c) {
+  const labs = c.items.map((q) => q.p);
+  const pts = labs.map((p) => view.proj([p.lon, p.lat]));
+  const spread = Math.max(d3.max(pts, (d) => d[0]) - d3.min(pts, (d) => d[0]), d3.max(pts, (d) => d[1]) - d3.min(pts, (d) => d[1]));
+  const k = d3.zoomTransform(svg.node()).k;
+  if (labs.length > 1 && spread > 0.05 && k < 39) flyTo(labs, Math.min(40, k * 2.2)); // spread out: zoom in to split it
+  else { renderPlace(labs.length === 1 ? labs[0] : labs); }
+}
+
+function drawBubbles(t) {
+  const g = view.bubG;
+  if (!layerOn) { g.selectAll("*").remove(); return; }
+  const data = clusterAt(t);
+  const sel = g.selectAll("g.bub").data(data, (c) => c.key).join((enter) => {
+    const b = enter.append("g").attr("class", "bub").attr("tabindex", 0).attr("role", "button");
+    b.append("circle").attr("class", "b");
+    b.append("text").attr("class", "n");
+    b.append("path").attr("class", "star").attr("d", d3.symbol(d3.symbolStar, 70)());
+    b.append("text").attr("class", "ml");
+    b.on("click", (e, c) => { e.stopPropagation(); hideTip(); openCluster(c); })
+      .on("keydown", (e, c) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openCluster(c); } })
+      .on("mousemove", bubbleTip).on("mouseleave", hideTip);
+    return b;
+  });
+  sel.classed("on", (c) => c.items.some((q) => picked.has(q.p.lab))).attr("transform", (c) => `translate(${c.x},${c.y})`)
+    .attr("aria-label", (c) => c.items.length === 1 ? `${c.items[0].p.lab}, ${c.items[0].p.city}: ${c.n} models` : `${c.items.length} labs: ${c.items.map((q) => q.p.lab).join(", ")}`);
+  sel.select("circle.b").attr("r", (c) => c.r).attr("fill", (c) => BCOL[c.country]);
+  sel.select("text.n").text((c) => c.items.length > 1 ? c.items.length : "").attr("font-size", (c) => Math.min(13, 8 + c.r / 4));
+  sel.select("path.star").attr("display", (c) => c.ms.length ? null : "none").attr("transform", (c) => `translate(${c.r * 0.75},${-c.r * 0.75})`);
+  sel.select("text.ml").attr("x", (c) => c.r * 0.75 + 9).attr("y", (c) => -c.r * 0.75 + 4)
+    .text((c) => c.ms.length ? (c.ms.length > 3 ? c.ms.slice(0, 3).join(", ") + ` +${c.ms.length - 3}` : c.ms.join(", ")) : "");
+}
+
 let current = null;
 function select(k, fromHash) {
   if (k && !COUNTRY[k]) k = null;
   current = k;
   const id = k ? COUNTRY[k].id : null;
   d3.selectAll(".focus-c, .other-c").classed("on", (d) => d.id === id);
-  k ? renderCountry(COUNTRY[k]) : renderIntro();
+  k ? renderCountry(COUNTRY[k]) : layerOn ? renderLayerIntro() : renderIntro();
   focusOn(id, true);
-  if (!fromHash) history.replaceState(null, "", k ? "#" + k : location.pathname + location.search);
+  if (!fromHash) history.replaceState(null, "", k ? "#" + k : layerOn ? "#where" : location.pathname + location.search);
   if (k && matchMedia("(max-width:1080px)").matches) panel.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
@@ -465,10 +674,13 @@ function draw() {
   tags.append("text").attr("class", "name").attr("x", 9).attr("y", -4).text((k) => k === "us" ? "United States" : "China");
   tags.append("text").attr("class", "stat").attr("x", 9).attr("y", 12).text((k) => COUNTRY[k].tag);
   const selTag = overlay.append("text").attr("class", "sel-tag");
+  const bubG = overlay.append("g");
 
-  const zoom = d3.zoom().scaleExtent([1, 14]).translateExtent([[0, 0], [W, H]])
-    // drag to pan, ctrl/pinch-wheel to zoom; plain scrolling and touch swipes still scroll the page
-    .filter((e) => (e.type !== "wheel" || e.ctrlKey) && e.type !== "dblclick" && !e.type.startsWith("touch") && !e.button)
+  let raf = 0;
+  const zoom = d3.zoom().scaleExtent([1, 40]).translateExtent([[0, 0], [W, H]])
+    // Drag to pan. Ctrl/pinch-wheel zooms; with "Where AI comes from" on, plain scrolling and touch
+    // zoom the map too, so people can explore. Otherwise scrolling and swipes scroll the page.
+    .filter((e) => (layerOn || (e.type !== "wheel" || e.ctrlKey) && !e.type.startsWith("touch")) && e.type !== "dblclick" && !e.button)
     .on("zoom", (e) => {
       const t = e.transform;
       gz.attr("transform", t);
@@ -477,10 +689,12 @@ function draw() {
       tags.attr("transform", (k) => `translate(${t.apply(proj(ANCHOR[k]))})`);
       if (view.selPoint) selTag.attr("x", t.applyX(view.selPoint[0])).attr("y", t.applyY(view.selPoint[1]));
       svg.classed("zoomed", t.k > 1.05);
+      resetBtn.classList.toggle("show", t.k > 1.05);
+      cancelAnimationFrame(raf); raf = requestAnimationFrame(() => drawBubbles(t));
     });
   svg.call(zoom).on("dblclick.zoom", null).style("touch-action", null);
 
-  view = { W, H, proj, path, zoom, selTag, selPoint: null };
+  view = { W, H, proj, path, zoom, selTag, selPoint: null, bubG };
   focusOn(current ? COUNTRY[current].id : null, false);
 }
 
@@ -498,7 +712,6 @@ function focusOn(id, animate) {
     if (!ISO[id]) view.selPoint = f.dot ? [(x0 + x1) / 2, (y0 + y1) / 2 - 16 / k] : [(x0 + x1) / 2, y0 - 8 / k];
   }
   selTag.text(view.selPoint ? COUNTRY[BY_ID[id]].name : "");
-  resetBtn.classList.toggle("show", !!f);
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (animate && !reduce) svg.transition().duration(950).ease(d3.easeCubicInOut).call(zoom.transform, t);
   else svg.call(zoom.transform, t);
@@ -507,9 +720,14 @@ function focusOn(id, animate) {
 draw();
 let rt, lastW = innerWidth;
 addEventListener("resize", () => { if (innerWidth === lastW) return; lastW = innerWidth; clearTimeout(rt); rt = setTimeout(draw, 120); });
-const fromHash = () => select(location.hash.slice(1) || null, true);
+const fromHash = () => {
+  const h = location.hash.slice(1);
+  if (h === "where") { setLayer(true, true); select(null, true); } else select(h || null, true);
+};
 addEventListener("hashchange", fromHash);
-addEventListener("keydown", (e) => { if (e.key === "Escape" && current) select(null); });
+addEventListener("keydown", (e) => { if (e.key === "Escape" && (current || d3.zoomTransform(svg.node()).k > 1.05)) select(null); });
+document.getElementById("zIn").addEventListener("click", () => svg.transition().duration(350).call(view.zoom.scaleBy, 1.8));
+document.getElementById("zOut").addEventListener("click", () => svg.transition().duration(350).call(view.zoom.scaleBy, 1 / 1.8));
 fromHash();
 </script>
 </body>

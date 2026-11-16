@@ -1,0 +1,95 @@
+lab,country,models,milestones,city,region,lat,lon,source,note
+Google,United States of America,129,BERT; Word2Vec,,,,,,
+OpenAI,United States of America,79,o1; GPT-4; GPT-3.5; DALL·E; GPT-3; GPT-2,,,,,,
+Microsoft,United States of America,46,ResNet,,,,,,
+DeepMind,United Kingdom,44,AlphaFold 2; AlphaGo; DQN,,,,,,
+Meta AI,United States of America,43,LLaMA,,,,,,
+Google Brain,United States of America,32,Transformer,,,,,,
+Google Research,United States of America,29,Transformer,,,,,,
+University of Toronto,Canada,16,AlexNet,Toronto,Ontario,43.65,-79.38,Lab name in Epoch AI's Notable AI Models data,lat/lon = city centre
+DeepSeek,China,10,DeepSeek-R1,,,,,,
+University of Montreal / Université de Montréal,Canada,7,GANs,Montreal,Quebec,45.5,-73.57,Lab name in Epoch AI's Notable AI Models data,lat/lon = city centre
+Heidelberg University,Germany,4,Stable Diff.,Heidelberg,Baden-Württemberg,49.4,8.67,Lab name in Epoch AI's Notable AI Models data,lat/lon = city centre
+Runway,United States of America,4,Stable Diff.,,,,,,
+Ludwig Maximilian University of Munich,Germany,1,Stable Diff.,Munich,Bavaria,48.14,11.58,Lab name in Epoch AI's Notable AI Models data,lat/lon = city centre
+Meta,United States of America,48,,,,,,,
+Alibaba,China,37,,,,,,,
+Nvidia,United States of America,32,,,,,,,
+Stanford University,United States of America,27,,,,,,,
+Tsinghua University,China,26,,,,,,,
+Carnegie Mellon University (CMU),United States of America,25,,,,,,,
+Anthropic,United States of America,22,,,,,,,
+University of California (UC) Berkeley,United States of America,21,,Berkeley,California,37.87,-122.27,Lab name in Epoch AI's Notable AI Models data,lat/lon = city centre
+University of Washington,United States of America,20,,,,,,,
+Massachusetts Institute of Technology (MIT),United States of America,15,,,,,,,
+New York University (NYU),United States of America,15,,New York,New York,40.71,-74.01,Lab name in Epoch AI's Notable AI Models data,lat/lon = city centre
+Allen Institute for AI,United States of America,14,,,,,,,
+Baidu,China,13,,,,,,,
+Salesforce,United States of America,12,,,,,,,
+Z.ai (Zhipu AI),China,12,,,,,,,
+ByteDance,China,11,,,,,,,
+Chinese University of Hong Kong (CUHK),Hong Kong,10,,Hong Kong,Hong Kong,22.32,114.17,Lab name in Epoch AI's Notable AI Models data,lat/lon = city centre
+Columbia University,United States of America,9,,,,,,,
+xAI,United States of America,9,,,,,,,
+Apple,United States of America,8,,,,,,,
+Moonshot,China,8,,,,,,,
+Princeton University,United States of America,8,,,,,,,
+Johns Hopkins University,United States of America,7,,,,,,,
+Shanghai AI Lab,China,7,,Shanghai,Shanghai,31.23,121.47,Lab name in Epoch AI's Notable AI Models data,lat/lon = city centre
+Tencent,China,7,,,,,,,
+Amazon,United States of America,6,,,,,,,
+Chinese Academy of Sciences,China,6,,,,,,,
+IBM,United States of America,6,,,,,,,
+Peking University,China,6,,Beijing,Beijing,39.9,116.4,Lab name in Epoch AI's Notable AI Models data,lat/lon = city centre
+Technical University of Munich,Germany,6,,Munich,Bavaria,48.14,11.58,Lab name in Epoch AI's Notable AI Models data,lat/lon = city centre
+University of California San Diego,United States of America,6,,San Diego,California,32.72,-117.16,Lab name in Epoch AI's Notable AI Models data,lat/lon = city centre
+University of Illinois Urbana-Champaign (UIUC),United States of America,6,,Urbana-Champaign,Illinois,40.11,-88.21,Lab name in Epoch AI's Notable AI Models data,lat/lon = city centre
+Beijing Academy of Artificial Intelligence / BAAI,China,5,,Beijing,Beijing,39.9,116.4,Lab name in Epoch AI's Notable AI Models data,lat/lon = city centre
+Hugging Face,United States of America,5,,,,,,,
+Nanjing University,China,5,,Nanjing,Jiangsu,32.06,118.8,Lab name in Epoch AI's Notable AI Models data,lat/lon = city centre
+SenseTime,Hong Kong,5,,,,,,,
+Toyota Technological Institute at Chicago,United States of America,5,,Chicago,Illinois,41.88,-87.63,Lab name in Epoch AI's Notable AI Models data,lat/lon = city centre
+Beihang University,China,4,,,,,,,
+Georgia Institute of Technology,United States of America,4,,,,,,,
+Harvard University,United States of America,4,,,,,,,
+Huawei,China,4,,,,,,,
+Intel Labs,United States of America,4,,,,,,,
+University of Michigan,United States of America,4,,,,,,,
+01.AI,China,3,,,,,,,
+Beijing Institute of Technology,China,3,,Beijing,Beijing,39.9,116.4,Lab name in Epoch AI's Notable AI Models data,lat/lon = city centre
+MiniMax,China,3,,,,,,,
+University of California Los Angeles (UCLA),United States of America,3,,Los Angeles,California,34.05,-118.24,Lab name in Epoch AI's Notable AI Models data,lat/lon = city centre
+University of Texas at Austin,United States of America,3,,Austin,Texas,30.27,-97.74,Lab name in Epoch AI's Notable AI Models data,lat/lon = city centre
+University of Wisconsin Madison,United States of America,3,,Madison,Wisconsin,43.07,-89.4,Lab name in Epoch AI's Notable AI Models data,lat/lon = city centre
+Westlake University,China,3,,,,,,,
+Zhejiang University (ZJU),China,3,,,,,,,
+Ant Group,China,2,,,,,,,
+Beijing University of Posts and Telecommunications,China,2,,Beijing,Beijing,39.9,116.4,Lab name in Epoch AI's Notable AI Models data,lat/lon = city centre
+Hong Kong Polytechnic University,Hong Kong,2,,Hong Kong,Hong Kong,22.32,114.17,Lab name in Epoch AI's Notable AI Models data,lat/lon = city centre
+Hong Kong University of Science and Technology (HKUST),Hong Kong,2,,Hong Kong,Hong Kong,22.32,114.17,Lab name in Epoch AI's Notable AI Models data,lat/lon = city centre
+Inspur,China,2,,,,,,,
+Kunlun Inc.,China,2,,,,,,,
+Meituan Inc,China,2,,,,,,,
+Oak Ridge National Laboratory,United States of America,2,,Oak Ridge,Tennessee,36.01,-84.27,Lab name in Epoch AI's Notable AI Models data,lat/lon = city centre
+Shanghai Qi Zhi institute,China,2,,Shanghai,Shanghai,31.23,121.47,Lab name in Epoch AI's Notable AI Models data,lat/lon = city centre
+Shenzhen Institute of Advanced Technology,China,2,,Shenzhen,Guangdong,22.54,114.06,Lab name in Epoch AI's Notable AI Models data,lat/lon = city centre
+UT Austin,United States of America,2,,Austin,Texas,30.27,-97.74,Lab name in Epoch AI's Notable AI Models data,lat/lon = city centre
+University at Buffalo,United States of America,2,,Buffalo,New York,42.89,-78.88,Lab name in Epoch AI's Notable AI Models data,lat/lon = city centre
+Xiaomi Corp,China,2,,,,,,,
+Xi’an Jiaotong University,China,2,,Xi'an,Shaanxi,34.34,108.94,Lab name in Epoch AI's Notable AI Models data,lat/lon = city centre
+CUHK Shenzhen Research Institute,China,1,,Shenzhen,Guangdong,22.54,114.06,Lab name in Epoch AI's Notable AI Models data,lat/lon = city centre
+Chongqing University of Posts and Telecommunications,China,1,,Chongqing,Chongqing,29.56,106.55,Lab name in Epoch AI's Notable AI Models data,lat/lon = city centre
+Dezhou University,China,1,,Dezhou,Shandong,37.44,116.36,Lab name in Epoch AI's Notable AI Models data,lat/lon = city centre
+Harbin Institute of Technology,China,1,,Harbin,Heilongjiang,45.8,126.53,Lab name in Epoch AI's Notable AI Models data,lat/lon = city centre
+Lawrence Berkeley National Laboratory,United States of America,1,,Berkeley,California,37.87,-122.27,Lab name in Epoch AI's Notable AI Models data,lat/lon = city centre
+Shanghai Jiao Tong University,China,1,,Shanghai,Shanghai,31.23,121.47,Lab name in Epoch AI's Notable AI Models data,lat/lon = city centre
+ShanghaiTech University,China,1,,Shanghai,Shanghai,31.23,121.47,Lab name in Epoch AI's Notable AI Models data,lat/lon = city centre
+Tianjin University,China,1,,Tianjin,Tianjin,39.34,117.36,Lab name in Epoch AI's Notable AI Models data,lat/lon = city centre
+UC Irvine,United States of America,1,,Irvine,California,33.68,-117.83,Lab name in Epoch AI's Notable AI Models data,lat/lon = city centre
+University of Chicago,United States of America,1,,Chicago,Illinois,41.88,-87.63,Lab name in Epoch AI's Notable AI Models data,lat/lon = city centre
+University of Massachusetts Lowell,United States of America,1,,Lowell,Massachusetts,42.63,-71.32,Lab name in Epoch AI's Notable AI Models data,lat/lon = city centre
+University of Pittsburgh,United States of America,1,,Pittsburgh,Pennsylvania,40.44,-79.99,Lab name in Epoch AI's Notable AI Models data,lat/lon = city centre
+University of Texas at Houston,United States of America,1,,Houston,Texas,29.76,-95.37,Lab name in Epoch AI's Notable AI Models data,lat/lon = city centre
+Washington University in St Louis,United States of America,1,,St. Louis,Missouri,38.63,-90.2,Lab name in Epoch AI's Notable AI Models data,lat/lon = city centre
+Wuhan AI Computing Center,China,1,,Wuhan,Hubei,30.59,114.31,Lab name in Epoch AI's Notable AI Models data,lat/lon = city centre
+Wuhan University,China,1,,Wuhan,Hubei,30.59,114.31,Lab name in Epoch AI's Notable AI Models data,lat/lon = city centre
