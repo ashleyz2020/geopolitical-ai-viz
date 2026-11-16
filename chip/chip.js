@@ -49,9 +49,9 @@
   var SECTIONS = {
     who: { n: 1, name: 'Who builds AI', where: 'Story · frame 1', href: 'story/index.html#frame1', color: '#3b8a12', text: '#8fd16a',
       take: 'Models built by <b>universities alone</b> fell from <b>46%</b> of notable models in 2012 to 2016 to <b>2%</b> in 2024 to 2026.' },
-    compute: { n: 2, name: 'The compute race', where: 'Story · frame 3', href: 'story/index.html#frame3', color: '#eca738', text: '#f2b84b',
+    compute: { n: 3, name: 'The compute race', where: 'Story · frame 3', href: 'story/index.html#frame3', color: '#eca738', text: '#f2b84b',
       take: 'The most expensive training run went from about <b>$2 million</b> (GPT-3, 2020) to about <b>$388 million</b> (Grok 4, 2025).' },
-    narrow: { n: 3, name: 'The field is narrowing', where: 'Story · frame 2', href: 'story/index.html#frame4', color: '#d9e2f5', text: '#e8ecf6',
+    narrow: { n: 2, name: 'The field is narrowing', where: 'Story · frame 2', href: 'story/index.html#frame4', color: '#d9e2f5', text: '#e8ecf6',
       take: '<b>119 labs</b> released at least one notable model in 2023. Only <b>43</b> did in 2025.' },
     race: { n: 4, name: 'US vs China', where: 'Story · section 3', href: 'story/index.html#race', color: '#3987e5', text: '#7fb3f5',
       take: '<span class="c-china">China\'s</span> share of notable models rose from <b>' + pct(CN_OLD.p) + '</b> in 2012 to 2016 to <b>' +
@@ -60,7 +60,7 @@
       take: '<b>' + EVENTS.length + '</b> US export-control events since ' + EVENTS[0].date.slice(0, 4) + '. In the 5 trading days after each, Nvidia\'s stock moved from <b>' +
         signed(Math.min.apply(null, moves)) + '</b> to <b>' + signed(Math.max.apply(null, moves)) + '</b>.' },
   };
-  var ORDER = ['who', 'compute', 'narrow', 'race', 'policy'];
+  var ORDER = ['who', 'narrow', 'compute', 'race', 'policy'];   // story order: frame 1, 2, 3, then section 3
   // one-line takeaways for the section menu and the label on the chip (same numbers as "take")
   SECTIONS.who.short = 'Models from universities alone fell from 46% to 2% of notable models.';
   SECTIONS.compute.short = 'The costliest training run went from about $2 million to $388 million.';

@@ -51,7 +51,7 @@ function heroDots(root, data) {
   const lastYear = +data.lastDate.slice(0, 4);
   const years = d3.range(2012, lastYear + 1);
   const PER_ROW = 5, S = 10, R = 3.8;
-  const W = 900, m = { t: 100, r: 8, b: 34, l: 8 };
+  const W = 900, m = { t: 100, r: 8, b: 52, l: 8 };
   const maxN = d3.max(years, y => models.filter(d => d.year === y).length);
   const H = m.t + Math.ceil(maxN / PER_ROW) * S + m.b;
   const step = (W - m.l - m.r) / years.length, colW = (PER_ROW - 1) * S;
@@ -70,8 +70,11 @@ function heroDots(root, data) {
 
   const gYears = svg.append("g").attr("class", "hd-years").style("opacity", 0);
   gYears.selectAll("text").data(years).join("text")
-    .attr("x", y => colX(y) + colW / 2).attr("y", H - 10).attr("text-anchor", "middle")
+    .attr("x", y => colX(y) + colW / 2).attr("y", H - 30).attr("text-anchor", "middle")
     .text(y => y === lastYear ? `${y}*` : (y % 2 === 0 ? y : ""));
+  // axis title, so the columns read as years without the caption
+  gYears.append("text").attr("class", "hd-axis-title").attr("x", W / 2).attr("y", H - 6).attr("text-anchor", "middle")
+    .text("each column = the models released that year");
   const gNote = svg.append("g").attr("class", "hd-notes");
 
   // cloud positions: a soft ellipse, seeded so the layout is the same every load
@@ -130,10 +133,13 @@ function heroDots(root, data) {
     });
   }
 
+  // the key always says what one dot is; once dots are colored it also says what each color means
   function drawLegend(enc) {
-    if (!enc) { legend.html(""); return; }
+    const dot = `<span class="hd-key"><i style="background:${NEUTRAL}"></i>1 dot = 1 notable AI model (${models.length} in all)</span>`;
+    if (!enc) { legend.html(dot); return; }
     const E = ENC[enc], counts = d3.rollup(models, v => v.length, d => d[E.field]);
-    legend.html(E.keys.map(k => `<span><i style="background:${E.color[k]}"></i>${E.names[k]} <b>${counts.get(k) || 0}</b></span>`).join(""));
+    legend.html(`<span class="hd-key">1 dot = 1 model · color = ${enc === "sector" ? "who built it" : "country"}:</span>` +
+      E.keys.map(k => `<span><i style="background:${E.color[k]}"></i>${E.names[k]} <b>${counts.get(k) || 0}</b></span>`).join(""));
   }
 
   function setStep(s) {

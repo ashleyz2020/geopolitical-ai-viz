@@ -38,6 +38,9 @@
   .legend span { display: inline-flex; align-items: center; gap: .3rem; cursor: default; }
   .legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
   .legend .sector { cursor: pointer; }
+  .legend .sizekey { align-items: flex-end; margin-left: .4rem; }
+  .ytitle { font-size: 12px; }
+  body.embed .ytitle { font-size: 14px; }
   .axis text { font-size: 11px; fill: var(--muted); }
   .axis path, .axis line { stroke: var(--axis-line); }
   svg text:not([fill]) { fill: var(--ink); }
@@ -53,6 +56,15 @@
   body.embed main { padding: 0; max-width: none; }
   body.embed h1, body.embed .sub, body.embed .howto { display: none; }
   body.embed .panel { margin-bottom: .6rem; }
+  /* bigger chart text inside the story, which shows these charts smaller than the full page does */
+  body.embed .axis text { font-size: 13px; }
+  body.embed .legend { font-size: 14px; }
+  body.embed .legend i { width: 14px; height: 14px; }
+  body.embed .hint, body.embed .toggle { font-size: 14px; }
+  body.embed .note { font-size: 13px; }
+  /* keep each chart's shape when the page is narrower than the drawing, instead of leaving empty bands above and below */
+  #timeline, #bubbles, #curve { height: auto; }
+  @media (max-width: 600px) { body.embed #curve text { font-size: 16px !important; } body.embed #curve .axis text { font-size: 15px; } }
   /* dark theme for the story page (?theme=dark): same colors, stepped lighter for a navy background */
   body.dark {
     --bg: #0b1530; --panel: #15234a; --ink: #e8ecf6; --muted: #aab5cf; --line: #2b3b67;
@@ -65,6 +77,7 @@
   body.dark input[type="checkbox"] { accent-color: #7fb3f5; }
   body.dark #timeline rect { stroke: var(--panel); stroke-width: 1; }
   body.only-timeline .row, body.only-labs #timelinePanel, body.embed #rules { display: none; }
+  body.only-timeline #timelinePanel .hint, body.only-timeline #timelinePanel h2 { display: none; }   /* the story's card already has the title */   /* "filter the two views below": there are none in this embed */
 </style>
 </head>
 <body>
@@ -112,6 +125,9 @@ const SECTORS = ["Academia only", "Academia + Industry", "Industry only", "Other
 const SCOL = { "Academia only": "var(--acad)", "Academia + Industry": "var(--collab)", "Industry only": "var(--ind)", "Other": "var(--other)" };
 const CCOL = { US: "var(--us)", China: "var(--china)", Other: "var(--oth)" };
 const CNAME = { US: "US", China: "China", Other: "Rest of world" };
+// inside the story the sectors use the story's words, so the legend matches the text and the opening dots
+const STORY_NAMES = { "Academia only": "Universities alone", "Academia + Industry": "University + company", "Industry only": "Companies alone", Other: "Other" };
+const SNAME = s => new URLSearchParams(location.search).get("embed") === "1" ? STORY_NAMES[s] : s;
 const LAB_COUNTRY = D.labCountry;   // one fixed country per lab, from scripts/build_who_builds_data.py
 const YEARS = d3.range(2012, 2027);
 const fmt = d3.format(",");
@@ -132,14 +148,18 @@ function labCounts(models) {
 }
 
 // ---------- timeline (sketch 7) ----------
-const TW = 1010, TH = 250, tm = { t: 10, r: 10, b: 28, l: 44 };
+// phones get a narrower, taller drawing so the bars and labels aren't shrunk to a sliver
+const NARROW = window.innerWidth < 600;
+const TW = NARROW ? 520 : 1010, TH = NARROW ? 300 : 250, tm = { t: 10, r: 10, b: 28, l: 62 };  // room for the rotated y title
 const tl = d3.select("#timeline").attr("width", TW).attr("height", TH).attr("viewBox", `0 0 ${TW} ${TH}`).style("max-width", "100%");
 const tx = d3.scaleBand().domain(YEARS).range([tm.l, TW - tm.r]).padding(0.12);
 const ty = d3.scaleLinear().range([TH - tm.b, tm.t]);
 const gBars = tl.append("g"), gLab = tl.append("g");
 const gx = tl.append("g").attr("class", "axis").attr("transform", `translate(0,${TH - tm.b})`);
 const gy = tl.append("g").attr("class", "axis").attr("transform", `translate(${tm.l},0)`);
-gx.call(d3.axisBottom(tx).tickFormat(y => y === 2026 ? "2026*" : y));
+gx.call(d3.axisBottom(tx).tickFormat(y => y === 2026 ? "2026*" : NARROW && y % 2 ? "" : y));
+const tyTitle = tl.append("text").attr("class", "ytitle").attr("transform", "rotate(-90)")
+  .attr("x", -(TH - tm.b + tm.t) / 2).attr("y", 13).attr("text-anchor", "middle");
 
 const perYear = YEARS.map(y => {
   const ms = MODELS.filter(m => m.year === y), row = { year: y, total: ms.length };
@@ -152,6 +172,7 @@ function drawTimeline() {
   const stack = d3.stack().keys(SECTORS).value((r, s) => r[s] / key(r))(perYear);  // academia first = bottom
   ty.domain([0, state.share ? 1 : d3.max(perYear, r => r.total)]).nice();
   gy.transition().duration(300).call(d3.axisLeft(ty).ticks(5).tickFormat(state.share ? d3.format(".0%") : d3.format("d")));
+  tyTitle.text(state.share ? "% of that year's models" : "number of models");
   // on the dark theme, fading by opacity mixes the colors with navy into mud, so other sectors turn plain gray instead
   const dark = document.body.classList.contains("dark"), faded = d => state.sector && state.sector !== d.key;
   gBars.selectAll("g.layer").data(stack, d => d.key).join("g").attr("class", "layer")
@@ -160,7 +181,7 @@ function drawTimeline() {
     .selectAll("rect").data(d => d.map(v => Object.assign(v, { key: d.key }))).join("rect")
     .attr("x", v => tx(v.data.year)).attr("width", tx.bandwidth())
     .attr("y", v => ty(v[1])).attr("height", v => Math.max(0, ty(v[0]) - ty(v[1])))
-    .on("mousemove", (e, v) => showTip(e, `${v.data.year}: ${v.data[v.key]} ${v.key.toLowerCase()} of ${v.data.total} models`))
+    .on("mousemove", (e, v) => showTip(e, `${v.data.year}: ${v.data[v.key]} of ${v.data.total} models (${SNAME(v.key).toLowerCase()})`))
     .on("mouseleave", hideTip);
   drawLabTrace();
 }
@@ -198,6 +219,7 @@ const bub = d3.select("#bubbles").attr("width", BW).attr("height", BH).attr("vie
 function drawBubbles(labs) {
   const root = d3.pack().size([BW, BH]).padding(2)(d3.hierarchy({ children: labs }).sum(d => d.n));
   const nodes = root.leaves();
+  drawSizeKey(nodes);
   const g = bub.selectAll("g.node").data(nodes, d => d.data.lab).join(
     en => { const g = en.append("g").attr("class", "node"); g.append("circle").attr("class", "bubble"); g.append("text"); return g; });
   g.attr("transform", d => `translate(${d.x},${d.y})`);
@@ -211,6 +233,19 @@ function drawBubbles(labs) {
     .attr("fill", d => d.data.country === "Other" ? "#fff" : "var(--bubble-text)").attr("pointer-events", "none")
     .text(d => { const fs = Math.min(13, d.r / 2.8), name = d.data.lab.replace(/ \(.*\)$/, "");
       return d.r > 20 && name.length * fs * 0.56 < 2 * d.r - 6 ? name : ""; });
+}
+
+// size key next to the country legend, drawn at the pack's real scale (circle area grows with model count)
+function drawSizeKey(nodes) {
+  const k = d3.max(nodes, d => d.r / Math.sqrt(d.data.n)), max = d3.max(nodes, d => d.data.n) || 1;
+  const sizes = [1, 5, 10].filter(n => n <= max);
+  const scale = bub.node().getBoundingClientRect().width / BW || 1, rr = sizes.map(n => k * Math.sqrt(n) * scale);
+  const kh = Math.ceil(2 * rr[rr.length - 1]) + 2;
+  let x = 1;
+  const circles = sizes.map((n, i) => { const cx = x + rr[i]; x += 2 * rr[i] + 30;
+    return `<circle cx="${cx}" cy="${kh - 1 - rr[i]}" r="${rr[i]}" fill="none" stroke="var(--muted)" stroke-width="1.5"/>` +
+      `<text x="${cx + rr[i] + 4}" y="${kh - 2}" font-size="12" fill="var(--muted)">${n}</text>`; }).join("");
+  d3.select("#sizeKey").html(`Size = models: <svg width="${x}" height="${kh}" style="overflow:visible" aria-hidden="true">${circles}</svg>`);
 }
 
 // ---------- concentration curve (sketch 10b) ----------
@@ -244,9 +279,12 @@ function drawCurve(labs) {
 
 // ---------- legends, tooltip, update ----------
 const sl = d3.select("#sectorLegend").selectAll("span").data(SECTORS).join("span").attr("class", "sector")
-  .html(s => `<i style="background:${SCOL[s]}"></i>${s}`)
+  .html(s => `<i style="background:${SCOL[s]}"></i>${SNAME(s)}`)
   .on("click", (e, s) => { state.sector = state.sector === s ? null : s; update(); });
-d3.select("#countryLegend").selectAll("span").data(Object.keys(CCOL)).join("span").html(c => `<i style="background:${CCOL[c]};border-radius:50%"></i>${CNAME[c]}`);
+d3.select("#countryLegend").selectAll("span.c").data(Object.keys(CCOL)).join("span").attr("class", "c").html(c => `<i style="background:${CCOL[c]};border-radius:50%"></i>${CNAME[c]}`);
+d3.select("#countryLegend").append("span").attr("id", "sizeKey").attr("class", "sizekey");
+// when one sector is picked, the rest of each bar turns plain gray on the dark theme; say so in the legend
+const fadedKey = d3.select("#sectorLegend").append("span").attr("class", "fadedkey");
 function showTip(e, t) { tip.style("opacity", 1).style("left", e.clientX + 12 + "px").style("top", e.clientY + 12 + "px").text(t); }
 function hideTip() { tip.style("opacity", 0); }
 d3.select("#share").on("change", function () { state.share = this.checked; drawTimeline(); });
@@ -257,9 +295,11 @@ function update() {
   const full = state.range[0] === 2012 && state.range[1] === 2026;
   document.getElementById("label").textContent =
     `Showing ${full ? "all years, 2012–2026" : state.range[0] === state.range[1] ? state.range[0] : state.range[0] + "–" + state.range[1]}: ${fmt(sel.length)} models from ${labs.length} labs` +
-    (state.sector ? ` (highlighting ${state.sector.toLowerCase()})` : "");
+    (state.sector ? ` (highlighting ${SNAME(state.sector).toLowerCase()})` : "");
   document.getElementById("clear").disabled = full && !state.sector;
   sl.style("font-weight", s => s === state.sector ? 700 : 400);
+  fadedKey.style("display", state.sector && document.body.classList.contains("dark") ? null : "none")
+    .html(`<i style="background:var(--faded)"></i>navy = every other group (click a group to color it)`);
   drawTimeline(); drawBubbles(labs); drawCurve(labs);
 }
 // ---------- embedding (story page) ----------

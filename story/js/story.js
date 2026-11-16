@@ -86,6 +86,13 @@
     { date: "2025-12-08", text: "US allows Nvidia H200 sales to China" },
   ];
   const chart = countryShareChart(document.getElementById("countryShare"), CS, { keyEvents: KEY_EVENTS });
+  // phone: the event list is too tall to sit in the sticky chart, so a copy goes under the steps
+  const kevList = document.querySelector("#frame5 .csc-kev-list");
+  if (kevList) {
+    const copy = kevList.cloneNode(true);
+    copy.classList.add("phone-only");
+    document.querySelector("#frame5 .fig-src-out").before(copy);
+  }
   const steps = document.querySelectorAll("#frame5 .step");
   function enter(i) {
     steps.forEach((s, j) => s.classList.toggle("is-active", i === j));

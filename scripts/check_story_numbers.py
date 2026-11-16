@@ -105,6 +105,9 @@ home = lab_countries(M)
 by_home = {g: (sum(home[o] == g for o, _ in c), sum(k for o, k in c if home[o] == g)) for g in ("US", "China", "Other")}
 check("Frame 4 chart: (labs, lab credits) by home country", by_home,
       {"US": (41, 201), "China": (27, 108), "Other": (21, 36)})
+# the 13th place is a tie between Tencent (China) and LG AI Research (Korea), so the claim stops at 12
+check("Frame 4: the 12 most active labs 2024-2026 are all US or Chinese", all(home[o] in ("US", "China") for o, _ in c[:12]), True)
+check("Frame 4: 12th and 13th place are not tied", c[11][1] > c[12][1], True)
 
 print("all numbers match" if not fails else f"{fails} number(s) to fix")
 sys.exit(1 if fails else 0)

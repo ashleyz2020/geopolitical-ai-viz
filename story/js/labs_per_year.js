@@ -20,7 +20,8 @@ function labsPerYearChart(root, data, opts = {}) {
   const state = { range: null };
 
   root.classList.add("lpy");
-  root.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Bar chart of labs with at least one notable AI model per year, ${years[0]} to ${years[years.length - 1]}"></svg><div class="lpy-tip" role="status"></div>`;
+  // what bar height means, since the chart has no y axis (every bar carries its own number instead)
+  root.innerHTML = `<p class="lpy-title">Bar height = number of different labs that released a notable model that year</p><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Bar chart of labs with at least one notable AI model per year, ${years[0]} to ${years[years.length - 1]}"></svg><div class="lpy-tip" role="status"></div>`;
   const svg = d3.select(root).select("svg"), tip = d3.select(root).select(".lpy-tip");
   const x = d3.scaleBand().domain(years).range([m.l, W - m.r]).padding(0.18);
   const y = d3.scaleLinear().domain([0, d3.max(rows, d => d.labs)]).nice().range([H - m.b, m.t]);
@@ -68,9 +69,9 @@ function labsPerYearChart(root, data, opts = {}) {
     const on = d => state.range && d.year >= state.range[0] && d.year <= state.range[1];
     bars.classed("on", on).classed("partial", d => d.partial);
     bars.select(".lpy-mark").attr("d", barPath);
-    // label the selected years plus the 2023 peak, so the drop is readable without hovering
+    // every bar carries its count; the selected years are bold white
     bars.select(".lpy-val").attr("x", d => x(d.year) + x.bandwidth() / 2).attr("y", d => y(d.labs) - 6)
-      .text(d => on(d) || d.year === 2023 ? d.labs : "");
+      .classed("dim", d => !on(d)).text(d => d.labs);
   }
   draw();
   return { select(range) { state.range = range; draw(); }, rows };

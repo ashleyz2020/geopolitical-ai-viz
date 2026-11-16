@@ -1,19 +1,6 @@
 # Trends in AI
 
-`index.html` is the front page: a 3D chip where each part opens one part of the project (see `CHIP_PAGE_NOTES.md`). `hub.html` is the all-sections page: a 4×2 grid of panels, one per aspect of the AI industry, each linking to its visualization. Panels reveal one by one on load. To change a panel's title, blurb, image or link, edit the `TILES` list near the bottom of `hub.html` (`status: "live"` or `"soon"`; unfinished topics point to `coming-soon.html?topic=...`).
-
-| # | Panel | Links to |
-|---|---|---|
-| 01 | Compute: GPUs & TPUs | coming soon |
-| 02 | Financial Markets | `chip-policy.html` |
-| 03 | US–China Tech Rivalry | `chip-policy.html` |
-| 04 | Industry vs. Academia | `prototype-who-builds/` |
-| 05 | Humanoids & Robotics | coming soon |
-| 06 | Energy & Data Centers | coming soon |
-| 07 | Policy & Regulation | coming soon |
-| 08 | Work & Talent | coming soon |
-
-Panel photos are placeholders loaded from Unsplash (free to use under the Unsplash License; photographers credited in the page footer). A blue duotone filter keeps them visually consistent. They need an internet connection.
+`index.html` is the front page and the hub: a 3D chip where each part opens one part of the project (see `CHIP_PAGE_NOTES.md`). The parts are, in story order: Who builds AI (story frame 1), The field is narrowing (frame 2), The compute race (frame 3), US vs China (section 3) and Chip policy (`chip-policy.html`). The "Start the story" button opens `story/index.html`.
 
 ---
 
@@ -46,8 +33,6 @@ Color = company, marker shape = event category. A side panel reports Pearson r f
 
 ```
 index.html                         front page (3D chip)
-hub.html                           all-sections hub (Trends in AI)
-coming-soon.html                   placeholder for panels without a visualization yet
 chip-policy.html                   chip-policy dashboard (single page)
 vendor/plotly.min.js               Plotly 2.35.2 (bundled for offline use)
 data/us_china_ai_chip_events.xlsx  event timeline: Date | Event Name | Category | Description | Source | Related Companies

@@ -14,8 +14,8 @@ function frontierChart(root, data, opts = {}) {
   const money = v => d3.format("$.3~s")(v).replace("G", "B").replace("k", "K");
   const flops = v => { const e = Math.floor(Math.log10(v)); return `${d3.format(".2~f")(v / 10 ** e)} × ${pow10(e)} FLOP`; };
   const METRIC = {
-    cost: { key: "cost", fmt: money, tick: v => money(v), name: "training cost (2023 dollars)" },
-    flop: { key: "flop", fmt: flops, tick: v => pow10(Math.round(Math.log10(v))), name: "training compute" },
+    cost: { key: "cost", fmt: money, tick: v => money(v), name: "training cost (2023 dollars)", axis: "cost to train (2023 dollars)", short: "training cost, 2023 $" },
+    flop: { key: "flop", fmt: flops, tick: v => pow10(Math.round(Math.log10(v))), name: "training compute", axis: "computing used to train (FLOP)", short: "training compute, FLOP" },
   };
   const parse = d3.timeParse("%Y-%m-%d"), fmtDate = d3.timeFormat("%b %Y");
   const models = data.models.map(m => ({ ...m, t: parse(m.date), year: +m.date.slice(0, 4) }));
@@ -36,8 +36,8 @@ function frontierChart(root, data, opts = {}) {
     width = w;
     svg.selectAll("*").remove();
     const narrow = w < 600, r = narrow ? 3.5 : 4.5;
-    const h = Math.max(300, Math.min(440, Math.round(w * .5)));
-    const m = { t: 14, r: narrow ? 8 : 16, b: 28, l: narrow ? 44 : 56 };
+    const h = Math.max(300, Math.min(440, Math.round(w * .5))) + (narrow ? 50 : 0);   // phone: room for the key under the chart
+    const m = { t: 14, r: narrow ? 8 : 16, b: narrow ? 78 : 28, l: narrow ? 50 : 78 };
     const shown = models.filter(d => d[metric.key] != null), recs = records(metric.key), recSet = new Set(recs);
     const lo = 10 ** Math.floor(Math.log10(d3.min(shown, d => d[metric.key])));
     const hi = 10 ** Math.ceil(Math.log10(d3.max(shown, d => d[metric.key])));
@@ -54,7 +54,11 @@ function frontierChart(root, data, opts = {}) {
       .attr("text-anchor", "end").text(metric.tick);
     const years = d3.range(2012, 2027, narrow ? 4 : 2);
     g.selectAll(".fr-xt").data(years).join("text").attr("class", "fr-tick").attr("x", yr => x(new Date(yr, 6, 1)))
-      .attr("y", h - 8).attr("text-anchor", "middle").text(yr => yr);
+      .attr("y", h - m.b + 20).attr("text-anchor", "middle").text(yr => yr);
+    // y axis title: what height means, and that each gridline is 10x the one below
+    g.append("text").attr("class", "fr-axis-title").attr("transform", "rotate(-90)")
+      .attr("x", -(m.t + h - m.b) / 2).attr("y", 14).attr("text-anchor", "middle")
+      .text(narrow ? `${metric.short} · 10× per line` : `${metric.axis} · each line = 10× the one below`);
 
     // muted dots first, records on top
     const dots = svg.append("g").attr("class", "fr-dots").selectAll("g")
@@ -74,6 +78,14 @@ function frontierChart(root, data, opts = {}) {
       svg.append("text").attr("class", "fr-ann").attr("x", x(d.t) + (left ? -10 : 10)).attr("y", y(d[metric.key]) + (i ? -8 : 16))
         .attr("text-anchor", left ? "end" : "start").text(`${short(d.model)} ≈ ${metric.key === "cost" ? money(d.cost) : pow10(Math.round(Math.log10(d.flop)))}`);
     });
+
+    // key in the empty top-left corner (under the chart on a phone): what a gray dot is and what the white line and dots are
+    const kx = narrow ? 8 : m.l + 12, ky = narrow ? h - 36 : m.t + 10, key = svg.append("g").attr("class", "fr-key").attr("transform", `translate(${kx},${ky})`);
+    key.append("circle").attr("class", "fr-key-dot").attr("cx", 12).attr("cy", 0).attr("r", r);
+    key.append("text").attr("x", 30).attr("y", 5).text(metric.key === "cost" ? "one model with a recorded cost" : "one model with recorded compute");
+    key.append("line").attr("class", "fr-key-line").attr("x1", 0).attr("x2", 24).attr("y1", 24).attr("y2", 24);
+    key.append("circle").attr("class", "fr-key-rec").attr("cx", 12).attr("cy", 24).attr("r", r + 1);
+    key.append("text").attr("x", 30).attr("y", 29).text(metric.key === "cost" ? "the most expensive model of each year" : "the model that used the most compute each year");
 
     svg.attr("viewBox", `0 0 ${w} ${h}`).attr("height", h)
       .attr("aria-label", `Log-scale chart of the ${metric.name} of ${shown.length} notable AI models since 2012. ` +

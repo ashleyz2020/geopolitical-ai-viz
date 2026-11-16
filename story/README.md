@@ -10,7 +10,6 @@ the data are all loaded with plain `<script>` tags. Other pages:
 - `prototype-who-builds/index.html` the Who Builds AI Models? dashboard (sector timeline, lab bubbles, concentration curve)
 - `country-share/index.html` country share of notable models per year, full page with a data table
 - `index.html` (repo root) the 3D chip front page, which links into the story
-- `hub.html` (repo root) Ashley's "Trends in AI" hub, linked from the chip and the story
 - `chip-policy.html` Ashley's Chip Policy Shock Map (was Prototype A at the root)
 - `story/drafts/drafts.html` the Milestone 8 static mockups of frames 1 and 7 (both are built now; kept for the process book)
 
@@ -34,8 +33,8 @@ data and charts. Delete it before zipping if we don't need it.
 
 ## 3D chip page and model credit
 
-`index.html` (repo root) is the 3D chip front page: each part of the chip links to a part of the story. Notes on it,
-and on using it as the hub's header, are in `CHIP_PAGE_NOTES.md`.
+`index.html` (repo root) is the 3D chip front page: each part of the chip links to a part of the story. Notes on it
+are in `CHIP_PAGE_NOTES.md`.
 
 - 3D model: ["Microchip - Prototype"](https://sketchfab.com/3d-models/microchip-prototype-7d00abe914664a17b4bf18c6e851e7eb)
   by re1monsen, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Modified: textures resized,

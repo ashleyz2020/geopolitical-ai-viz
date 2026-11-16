@@ -51,6 +51,10 @@ function labClusters(root, data, opts = {}) {
     `each circle sized by the models it worked on. Grouped by home country: ` +
     GROUPS.map(g => `${g.name}, ${g.labs} labs with ${g.credits} lab credits`).join("; ") +
     `. The largest are ${top3}."></svg><div class="ctip" role="status"></div>`;
+  // key above the bubbles: what a circle is, what its size means (drawn at the chart's real scale), what its color means
+  const keyEl = document.createElement("div");
+  keyEl.className = "lc-key";
+  root.insertBefore(keyEl, root.firstChild);
   const svg = d3.select(root).select("svg"), tip = d3.select(root).select(".ctip");
   const state = { mode: opts.mode === "country" ? "country" : "cluster", width: 0 };
   let pos = null, nodes = null, glabels = null;
@@ -106,6 +110,7 @@ function labClusters(root, data, opts = {}) {
     pos = layout(w);
     svg.selectAll("*").remove();
     svg.attr("viewBox", `0 0 ${w} ${Math.ceil(pos.H)}`).attr("height", Math.ceil(pos.H));
+    drawKey();
 
     nodes = svg.append("g").selectAll("g").data(labs, d => d.lab).join("g").attr("class", "lc-node")
       // tell the layout checker (and anyone reading the DOM) the real color behind the label
@@ -145,6 +150,17 @@ function labClusters(root, data, opts = {}) {
     lbl(og, "lc-gtext", "All labs", "#e8ecf6", `${labs.length} labs · ${total} lab credits`);
     glabels.selectAll(".lc-glbl").style("opacity", function () { return this.classList.contains(state.mode) ? 1 : 0; })
       .attr("aria-hidden", function () { return this.classList.contains(state.mode) ? null : "true"; });
+  }
+
+  function drawKey() {
+    const sizes = [1, 5, 10].filter(n => n <= labs[0].n), rr = sizes.map(n => K * Math.sqrt(n) * pos.s);
+    const kh = Math.ceil(2 * rr[rr.length - 1]) + 2;
+    let x = 1;
+    const circles = sizes.map((n, i) => { const cx = x + rr[i]; x += 2 * rr[i] + 34;
+      return `<circle cx="${cx}" cy="${kh - 1 - rr[i]}" r="${rr[i]}"/><text x="${cx + rr[i] + 4}" y="${kh - 2}">${n}</text>`; }).join("");
+    keyEl.innerHTML = `<span><b>Each circle is one lab.</b></span>` +
+      `<span>Color = home country: ${GROUPS.map(g => `<span class="lc-sw"><i style="background:${g.fill}"></i>${g.name}</span>`).join(" ")}</span>` +
+      `<span class="lc-key-size">Size = notable models it worked on <svg width="${x}" height="${kh}" aria-hidden="true">${circles}</svg></span>`;
   }
 
   function setMode(mode, animate = true) {
