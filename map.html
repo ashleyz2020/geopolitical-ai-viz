@@ -52,7 +52,13 @@ h1{margin:12px 0 10px;font:800 clamp(36px,5vw,64px)/1.02 var(--f-display);letter
 /* map */
 .graticule{fill:none;stroke:rgba(120,170,255,.07);stroke-width:.6}
 .sphere{fill:rgba(8,16,34,.5);stroke:rgba(120,170,255,.18)}
+#map path{vector-effect:non-scaling-stroke}
 .land{fill:var(--land);stroke:var(--land-edge);stroke-width:.4}
+/* other countries in our data: not highlighted, but they react on hover and can be clicked */
+.other-c{fill:#1f3164;stroke:#33477c;stroke-width:.5;cursor:pointer;transition:fill .25s,stroke .25s}
+.other-c:hover,.other-c.hover{fill:#33508f;stroke:#b9cff5;stroke-width:1}
+.other-c.on{fill:#4a68ad;stroke:#fff;stroke-width:1.2}
+circle.other-c{stroke-width:1}
 .halo{opacity:.35;pointer-events:none;transition:opacity .35s var(--ease)}
 .halo.us{fill:var(--us)} .halo.cn{fill:var(--cn)}
 .hot .halo{animation:breathe 3.2s ease-in-out infinite}
@@ -66,7 +72,14 @@ h1{margin:12px 0 10px;font:800 clamp(36px,5vw,64px)/1.02 var(--f-display);letter
 .focus-c:hover .shape,.focus-c:focus-visible .shape,.focus-c.on .shape{stroke-width:1.6}
 .focus-c.us:hover .shape,.focus-c.us:focus-visible .shape,.focus-c.us.on .shape{fill:var(--us)}
 .focus-c.cn:hover .shape,.focus-c.cn:focus-visible .shape,.focus-c.cn.on .shape{fill:var(--cn)}
-.arc{fill:none;stroke:url(#arcGrad);stroke-width:1.4;stroke-dasharray:3 7;opacity:.75;animation:flow 1.6s linear infinite;pointer-events:none}
+.arc{fill:none;stroke:url(#arcGrad);stroke-width:1.4;stroke-dasharray:3 7;opacity:.75;animation:flow 1.6s linear infinite;pointer-events:none;transition:opacity .4s}
+.zoomed .arc{opacity:0}
+.zoomed .tag .stat{opacity:0}
+.sel-tag{pointer-events:none;font:700 13px var(--f-body);letter-spacing:.2em;text-transform:uppercase;fill:#fff;paint-order:stroke;stroke:rgba(11,21,48,.9);stroke-width:4px;text-anchor:middle}
+.reset{all:unset;z-index:2;position:absolute;top:18px;left:18px;cursor:pointer;padding:7px 12px;border-radius:999px;
+  background:rgba(11,21,48,.85);border:1px solid var(--line-hi);font:700 12px/1 var(--f-body);letter-spacing:.08em;color:var(--ink);opacity:0;pointer-events:none;transition:opacity .3s}
+.reset.show{opacity:1;pointer-events:auto}
+.reset:hover,.reset:focus-visible{border-color:var(--cyan);color:#fff}
 @keyframes flow{to{stroke-dashoffset:-20}}
 .tag{pointer-events:none}
 .tag .name{font:700 13px var(--f-body);letter-spacing:.2em;text-transform:uppercase;fill:#fff;paint-order:stroke;stroke:rgba(11,21,48,.9);stroke-width:4px}
@@ -91,6 +104,12 @@ h1{margin:12px 0 10px;font:800 clamp(36px,5vw,64px)/1.02 var(--f-display);letter
 .flagline i{width:8px;height:8px;border-radius:50%}
 .us-c{color:var(--us-hi)} .us-c i{background:var(--us);box-shadow:0 0 10px var(--us)}
 .cn-c{color:var(--cn-hi)} .cn-c i{background:var(--cn);box-shadow:0 0 10px var(--cn)}
+.ot-c{color:var(--ink-2)} .ot-c i{background:#7d93c7}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips button{all:unset;cursor:pointer;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:rgba(4,8,20,.35);font-size:12.5px;color:var(--ink-2);transition:border-color .2s,color .2s}
+.chips button:hover,.chips button:focus-visible{border-color:var(--line-hi);color:#fff}
+.chips button small{color:var(--ink-3);margin-left:4px}
+.note{margin:14px 0 0;padding:10px 12px;border-radius:10px;background:rgba(4,8,20,.35);border:1px dashed var(--line);font-size:12.5px;color:var(--ink-2)}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 18px}
 .stat{padding:10px 10px 9px;border-radius:10px;border:1px solid var(--line);background:rgba(4,8,20,.4)}
 .stat .v{font:700 22px/1.1 var(--f-display);color:#fff}
@@ -131,16 +150,18 @@ h1{margin:12px 0 10px;font:800 clamp(36px,5vw,64px)/1.02 var(--f-display);letter
   <header>
     <div class="eyebrow">A data story · CS 1710</div>
     <h1>US–China Data Map</h1>
-    <p class="lede">Every number our project collected about the United States and China, in one place. Hover over a glowing country, then click it to see every page on the site with data about it.</p>
+    <p class="lede">Every number our project collected about the United States and China, in one place. Hover over a glowing country, then click it to zoom in and see every page on the site with data about it. Other countries in our data can be explored the same way.</p>
   </header>
 
   <div class="layout">
     <div class="box mapbox">
-      <svg id="map" role="group" aria-label="World map. The United States and China are highlighted and can be selected."></svg>
+      <button class="reset" id="reset" type="button">← World view</button>
+      <svg id="map" role="group" aria-label="World map. The United States and China are highlighted and can be selected. Other countries in the data can be clicked too."></svg>
       <div class="legend">
         <span><i style="background:var(--us)"></i>United States</span>
         <span><i style="background:var(--cn)"></i>China</span>
-        <span><i style="background:var(--land)"></i>Not covered in this project</span>
+        <span><i style="background:#33508f"></i>Other countries in our data (hover or click)</span>
+        <span><i style="background:var(--land)"></i>No data</span>
       </div>
     </div>
     <aside class="box panel" id="panel" aria-live="polite"></aside>
@@ -155,6 +176,7 @@ h1{margin:12px 0 10px;font:800 clamp(36px,5vw,64px)/1.02 var(--f-display);letter
 <script src="data/world_110m.js"></script>
 <script src="data/dashboard_data.js"></script>
 <script src="prototype-who-builds/data/who_builds.js"></script>
+<script src="data/country_index.js"></script>
 <script>
 /* ------------------------------------------------------------
    All counts are computed from the project's data files, so they
@@ -258,6 +280,56 @@ function buildCountry(key) {
   };
 }
 const COUNTRY = { us: buildCountry("us"), cn: buildCountry("cn") };
+COUNTRY.us.id = "840"; COUNTRY.cn.id = "156";
+
+/* ---------- other countries in our data (not the focus, but explorable) ---------- */
+const CI = window.COUNTRY_INDEX;
+const slug = (s) => s.toLowerCase().replace(/[^a-z]+/g, "-");
+const list = (a) => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
+
+function buildOther(id) {
+  const c = CI.countries[id], name = c.name, key = slug(name);
+  const the = /^(United|Netherlands)/.test(name) ? "the " + name : name; // name inside a sentence
+  const re = new RegExp(`\\b${name}\\b`);
+  let events = EVENTS.filter((e) => re.test(e.event + " " + e.description));
+  const isTW = id === "158";
+  const tsm = isTW ? EVENTS.filter((e) => e.companies.split(" ").includes("TSM")) : [];
+  if (isTW) events = EVENTS.filter((e) => re.test(e.event + " " + e.description) || /TSMC/.test(e.event + " " + e.description));
+  const labs = c.labs.map(([l, n]) => `${short(l)} (${n})`);
+  const C = "chip-policy.html", W = "prototype-who-builds/index.html", S = "story/index.html";
+
+  const index = [
+    { pg: "The story", sec: "Frame 5 · China's share", href: S + "#frame5",
+      d: `Models built in ${the} without a US or Chinese partner count in the gray "Rest of world" line.` },
+    { pg: "Country share", sec: "Where notable AI models come from", href: "country-share/index.html",
+      d: `The full chart and data table, with "Rest of world" year by year.` },
+  ];
+  if (c.recent) index.push({ pg: "The story", sec: "Frame 4 · The busiest labs", href: S + "#frameLabs",
+    d: `${the[0].toUpperCase() + the.slice(1)} had ${c.recent} notable model${c.recent === 1 ? "" : "s"} since 2024. Its labs sit in the gray "Rest of world" group.` });
+  if (labs.length) index.push({ pg: "Who builds: lab explorer", sec: "Labs in the selected years", href: W + "#labs",
+    d: `Top labs in ${the}: ${list(labs.slice(0, 3))}. Drag the timeline to the years they were active.` });
+  if (isTW) {
+    index.push({ pg: "Chip Policy Shock Map", sec: "3D explorer", href: C + "#explorer",
+      d: `TSMC, the Taiwanese chipmaker, is one of the ${Object.keys(COMPANIES).length} stocks we track: daily prices since ${firstYear}, with every event marked.` });
+    index.push({ pg: "Chip Policy Shock Map", sec: "Reaction by event type", href: C + "#reactions",
+      d: `How TSMC's stock moved after US export controls, tariffs and Chinese countermeasures (${tsm.length} events are tagged to TSMC).` });
+  }
+  if (events.length) index.push({ pg: "Chip Policy Shock Map", sec: "Event table", href: C + "#events",
+    d: `${events.length} event${events.length === 1 ? "" : "s"} in our US–China log mention${events.length === 1 ? "s" : ""} ${isTW ? "Taiwan or TSMC" : the}.` });
+
+  const stats = [[fmt(c.n), "notable AI models"], [c.recent, "since 2024"], [c.labCount, `lab${c.labCount === 1 ? "" : "s"} based here`]];
+  if (isTW) stats[2] = [tsm.length, "events tagged to TSMC"];
+  return {
+    key, id, name, other: true, stats, index,
+    sub: `${c.n / CI.total < 0.01 ? "Under 1%" : pct(c.n, CI.total)} of notable AI models since ${CI.firstYear} had a developer based in ${the}.`,
+    note: `Our project focuses on the US and China, so ${the} is part of "Rest of world" in the story. A model counts here if any of its developers is based in ${the}, so joint models also count for their partner countries.`,
+    recent: events.slice(-3).reverse(),
+    tag: `${fmt(c.n)} notable model${c.n === 1 ? "" : "s"}${isTW ? " · TSMC" : c.labCount ? ` · ${c.labCount} lab${c.labCount === 1 ? "" : "s"}` : ""}`,
+  };
+}
+const OTHERS = Object.keys(CI.countries).filter((id) => id !== "840" && id !== "156");
+OTHERS.forEach((id) => { const o = buildOther(id); COUNTRY[o.key] = o; });
+const BY_ID = Object.fromEntries(Object.values(COUNTRY).map((c) => [c.id, c.key]));
 const ISO = { "840": "us", "156": "cn" };
 
 /* ---------- side panel ---------- */
@@ -265,35 +337,44 @@ const panel = document.getElementById("panel");
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 function renderIntro() {
+  const others = OTHERS.map((id) => COUNTRY[BY_ID[id]]).sort((a, b) => CI.countries[b.id].n - CI.countries[a.id].n);
   panel.innerHTML = `<div class="swap">
     <h2>Pick a country</h2>
-    <p class="sub">The glowing countries are the ones our data covers. Click one on the map, or choose below, to see an index of every page on the site with data about it.</p>
+    <p class="sub">The glowing countries are the focus of our project. Click one on the map, or choose below, to zoom in and see an index of every page on the site with data about it.</p>
     <div class="pick">
       ${["us", "cn"].map((k) => `<button class="${k}" data-k="${k}"><span><b class="${k}-c">${COUNTRY[k].name}</b><br><span>${esc(COUNTRY[k].tag)}</span></span><span>→</span></button>`).join("")}
-    </div></div>`;
+    </div>
+    <h3>Other countries in our data</h3>
+    <div class="chips">${others.map((c) => `<button data-k="${c.key}">${esc(c.name)}<small>${CI.countries[c.id].n}</small></button>`).join("")}</div>
+    </div>`;
   panel.querySelectorAll("button[data-k]").forEach((b) => b.addEventListener("click", () => select(b.dataset.k)));
 }
 
 function renderCountry(c) {
+  const cls = c.other ? "ot" : c.key;
   panel.innerHTML = `<div class="swap">
     <button class="close" id="closeP" aria-label="Back to country list">✕ Close</button>
-    <div class="flagline ${c.key}-c"><i></i>Country index</div>
-    <h2>${c.name}</h2>
+    <div class="flagline ${cls}-c"><i></i>${c.other ? "Also in our data" : "Country index"}</div>
+    <h2>${esc(c.name)}</h2>
     <p class="sub">${esc(c.sub)}</p>
     <div class="stats">${c.stats.map(([v, l]) => `<div class="stat"><div class="v">${esc(v)}</div><div class="l">${esc(l)}</div></div>`).join("")}</div>
-    <h3>Pages with ${c.name} data</h3>
+    <h3>Pages with ${esc(c.name)} data</h3>
     <ul class="idx">${c.index.map((x) => `<li><a href="${x.href}"><div class="pg">${esc(x.pg)}</div><div class="sec">${esc(x.sec)}</div><div class="d">${esc(x.d)}</div></a></li>`).join("")}</ul>
-    <h3>Latest in our event log</h3>
-    <ul class="ev">${c.recent.map((e) => `<li><time datetime="${e.date}">${e.date}</time><span>${esc(e.event)}</span></li>`).join("")}</ul>
+    ${c.recent.length ? `<h3>${c.other ? "In our event log" : "Latest in our event log"}</h3>
+    <ul class="ev">${c.recent.map((e) => `<li><time datetime="${e.date}">${e.date}</time><span>${esc(e.event)}</span></li>`).join("")}</ul>` : ""}
+    ${c.note ? `<p class="note">${esc(c.note)}</p>` : ""}
   </div>`;
   document.getElementById("closeP").addEventListener("click", () => select(null));
 }
 
 let current = null;
 function select(k, fromHash) {
+  if (k && !COUNTRY[k]) k = null;
   current = k;
-  d3.selectAll(".focus-c").classed("on", (d) => ISO[d.id] === k);
+  const id = k ? COUNTRY[k].id : null;
+  d3.selectAll(".focus-c, .other-c").classed("on", (d) => d.id === id);
   k ? renderCountry(COUNTRY[k]) : renderIntro();
+  focusOn(id, true);
   if (!fromHash) history.replaceState(null, "", k ? "#" + k : location.pathname + location.search);
   if (k && matchMedia("(max-width:1080px)").matches) panel.scrollIntoView({ behavior: "smooth", block: "start" });
 }
@@ -301,64 +382,134 @@ function select(k, fromHash) {
 /* ---------- map ---------- */
 const world = topojson.feature(WORLD_TOPO, WORLD_TOPO.objects.countries);
 const land = { type: "FeatureCollection", features: world.features.filter((f) => f.id !== "010") }; // drop Antarctica
+// countries too small for this map (Singapore) become clickable dots
+OTHERS.filter((id) => CI.countries[id].dot && !land.features.some((f) => f.id === id))
+  .forEach((id) => land.features.push({ type: "Feature", id, dot: true, properties: { name: CI.countries[id].name },
+    geometry: { type: "Point", coordinates: CI.countries[id].dot } }));
 const svg = d3.select("#map");
 const tip = document.getElementById("tip");
+const resetBtn = document.getElementById("reset");
+resetBtn.addEventListener("click", () => select(null));
 const ANCHOR = { us: [-98, 39], cn: [103, 34] };
+let view = null; // everything that depends on the current size
+
+// The part of a country to zoom to: its biggest polygon plus any others at least a quarter that size,
+// so the US zooms to the lower 48 (not Alaska + Hawaii) and France to mainland France.
+function mainPart(f) {
+  if (f.geometry.type !== "MultiPolygon") return f;
+  const polys = f.geometry.coordinates.map((c) => ({ type: "Polygon", coordinates: c }));
+  const areas = polys.map((p) => d3.geoArea(p)), max = d3.max(areas);
+  return { type: "MultiPolygon", coordinates: polys.filter((p, i) => areas[i] >= max / 4).map((p) => p.coordinates) };
+}
+
+function showTip(e, c, hint) {
+  tip.innerHTML = `<b>${esc(c.name)}</b><br>${esc(c.tag)}<br><span style="color:var(--cyan)">${hint}</span>`;
+  tip.style.left = Math.min(e.clientX + 14, innerWidth - 250) + "px"; tip.style.top = e.clientY + 14 + "px"; tip.classList.add("show");
+}
+const hideTip = () => tip.classList.remove("show");
 
 function draw() {
   const W = svg.node().parentNode.clientWidth - 16;
   const H = Math.round(W * 0.5);
   svg.attr("viewBox", `0 0 ${W} ${H}`).selectAll("*").remove();
-  const proj = d3.geoNaturalEarth1().fitExtent([[6, 6], [W - 6, H - 6]], land);
+  const proj = d3.geoNaturalEarth1().fitExtent([[6, 6], [W - 6, H - 6]], { type: "FeatureCollection", features: land.features.filter((f) => !f.dot) });
   const path = d3.geoPath(proj);
 
   const defs = svg.append("defs");
-  const blur = defs.append("filter").attr("id", "glow").attr("x", "-50%").attr("y", "-50%").attr("width", "200%").attr("height", "200%");
-  blur.append("feGaussianBlur").attr("stdDeviation", Math.max(4, W / 160));
+  const blurBase = Math.max(4, W / 160);
+  const blur = defs.append("filter").attr("id", "glow").attr("x", "-50%").attr("y", "-50%").attr("width", "200%").attr("height", "200%")
+    .append("feGaussianBlur").attr("stdDeviation", blurBase);
   const g = defs.append("linearGradient").attr("id", "arcGrad").attr("gradientUnits", "userSpaceOnUse");
 
-  svg.append("path").attr("class", "sphere").attr("d", path({ type: "Sphere" }));
-  svg.append("path").attr("class", "graticule").attr("d", path(d3.geoGraticule10()));
-  svg.append("g").selectAll("path").data(land.features.filter((f) => !ISO[f.id]))
-    .join("path").attr("class", "land").attr("d", path);
+  const gz = svg.append("g"); // everything in here zooms
+  gz.append("path").attr("class", "sphere").attr("d", path({ type: "Sphere" })).on("click", () => current && select(null));
+  gz.append("path").attr("class", "graticule").attr("d", path(d3.geoGraticule10()));
+  gz.append("g").selectAll("path").data(land.features.filter((f) => !ISO[f.id] && !BY_ID[f.id]))
+    .join("path").attr("class", "land").attr("d", path).on("click", () => current && select(null));
 
-  // US <-> China arc (drawn in screen space, over the Atlantic side so it stays on the map)
+  // other countries in our data: plain until hovered, then they light up and can be clicked
+  const others = land.features.filter((f) => !ISO[f.id] && BY_ID[f.id]);
+  const otherSel = gz.append("g").selectAll(".other-c").data(others, (d) => d.id)
+    .join((enter) => enter.append((d) => document.createElementNS("http://www.w3.org/2000/svg", d.dot ? "circle" : "path")))
+    .attr("class", "other-c").classed("on", (d) => current && COUNTRY[current].id === d.id)
+    .on("click", (e, d) => select(BY_ID[d.id]))
+    .on("mousemove", (e, d) => showTip(e, COUNTRY[BY_ID[d.id]], "Click to zoom in"))
+    .on("mouseleave", hideTip);
+  otherSel.filter((d) => !d.dot).attr("d", path);
+  otherSel.filter((d) => d.dot).each(function (d) { const [x, y] = proj(d.geometry.coordinates); d3.select(this).attr("cx", x).attr("cy", y).attr("r", 3); });
+
+  // US <-> China arc
   const [ux, uy] = proj(ANCHOR.us), [cx, cy] = proj(ANCHOR.cn);
   g.attr("x1", ux).attr("x2", cx).attr("y1", uy).attr("y2", cy);
   g.append("stop").attr("offset", 0).attr("stop-color", "var(--us)");
   g.append("stop").attr("offset", 1).attr("stop-color", "var(--cn)");
-  svg.append("path").attr("class", "arc").attr("d", `M${ux},${uy} Q${(ux + cx) / 2},${Math.min(uy, cy) - H * 0.32} ${cx},${cy}`);
+  gz.append("path").attr("class", "arc").attr("d", `M${ux},${uy} Q${(ux + cx) / 2},${Math.min(uy, cy) - H * 0.32} ${cx},${cy}`);
 
-  const focus = svg.append("g").selectAll("g").data(land.features.filter((f) => ISO[f.id]))
+  const focus = gz.append("g").selectAll("g").data(land.features.filter((f) => ISO[f.id]))
     .join("g")
     .attr("class", (d) => `focus-c hot ${ISO[d.id]}`)
     .classed("on", (d) => ISO[d.id] === current)
     .attr("tabindex", 0).attr("role", "button")
-    .attr("aria-label", (d) => `${COUNTRY[ISO[d.id]].name}: ${COUNTRY[ISO[d.id]].tag}. Open index of pages.`)
+    .attr("aria-label", (d) => `${COUNTRY[ISO[d.id]].name}: ${COUNTRY[ISO[d.id]].tag}. Zoom in and open the index of pages.`)
     .on("click", (e, d) => select(ISO[d.id]))
     .on("keydown", (e, d) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(ISO[d.id]); } })
-    .on("mousemove", (e, d) => {
-      const c = COUNTRY[ISO[d.id]];
-      tip.innerHTML = `<b>${c.name}</b><br>${esc(c.tag)}<br><span style="color:var(--cyan)">Click for the page index</span>`;
-      const x = Math.min(e.clientX + 14, innerWidth - 250);
-      tip.style.left = x + "px"; tip.style.top = e.clientY + 14 + "px"; tip.classList.add("show");
-    })
-    .on("mouseleave", () => tip.classList.remove("show"));
+    .on("mousemove", (e, d) => showTip(e, COUNTRY[ISO[d.id]], "Click to zoom in and see the page index"))
+    .on("mouseleave", hideTip);
   focus.append("path").attr("class", (d) => `halo ${ISO[d.id]}`).attr("filter", "url(#glow)").attr("d", path);
   focus.append("path").attr("class", "shape").attr("d", path);
 
-  // labels
-  const tags = svg.append("g").selectAll("g").data(["us", "cn"]).join("g").attr("class", "tag")
-    .attr("transform", (k) => { const [x, y] = proj(ANCHOR[k]); return `translate(${x},${y})`; });
+  // labels live outside the zoom group so they stay the same size; they follow the zoom
+  const overlay = svg.append("g");
+  const tags = overlay.selectAll("g").data(["us", "cn"]).join("g").attr("class", "tag");
   tags.append("circle").attr("class", "dot").attr("r", 3.5).attr("fill", (k) => k === "us" ? "var(--us)" : "var(--cn)");
   tags.append("text").attr("class", "name").attr("x", 9).attr("y", -4).text((k) => k === "us" ? "United States" : "China");
   tags.append("text").attr("class", "stat").attr("x", 9).attr("y", 12).text((k) => COUNTRY[k].tag);
+  const selTag = overlay.append("text").attr("class", "sel-tag");
+
+  const zoom = d3.zoom().scaleExtent([1, 14]).translateExtent([[0, 0], [W, H]])
+    // drag to pan, ctrl/pinch-wheel to zoom; plain scrolling and touch swipes still scroll the page
+    .filter((e) => (e.type !== "wheel" || e.ctrlKey) && e.type !== "dblclick" && !e.type.startsWith("touch") && !e.button)
+    .on("zoom", (e) => {
+      const t = e.transform;
+      gz.attr("transform", t);
+      blur.attr("stdDeviation", blurBase / t.k);
+      otherSel.filter((d) => d.dot).attr("r", 3 / Math.sqrt(t.k));
+      tags.attr("transform", (k) => `translate(${t.apply(proj(ANCHOR[k]))})`);
+      if (view.selPoint) selTag.attr("x", t.applyX(view.selPoint[0])).attr("y", t.applyY(view.selPoint[1]));
+      svg.classed("zoomed", t.k > 1.05);
+    });
+  svg.call(zoom).on("dblclick.zoom", null).style("touch-action", null);
+
+  view = { W, H, proj, path, zoom, selTag, selPoint: null };
+  focusOn(current ? COUNTRY[current].id : null, false);
+}
+
+function focusOn(id, animate) {
+  if (!view) return;
+  const { W, H, path, proj, zoom, selTag } = view;
+  const f = id && land.features.find((x) => x.id === id);
+  let t = d3.zoomIdentity;
+  view.selPoint = null;
+  if (f) {
+    let [[x0, y0], [x1, y1]] = f.dot ? (([x, y]) => [[x - 6, y - 6], [x + 6, y + 6]])(proj(f.geometry.coordinates)) : path.bounds(mainPart(f));
+    const k = Math.max(1.4, Math.min(f.dot ? 10 : 8, 0.72 / Math.max((x1 - x0) / W, (y1 - y0) / H)));
+    t = d3.zoomIdentity.translate(W / 2, H / 2).scale(k).translate(-(x0 + x1) / 2, -(y0 + y1) / 2);
+    // label for a non-focus country, just above it (dots: just above the dot)
+    if (!ISO[id]) view.selPoint = f.dot ? [(x0 + x1) / 2, (y0 + y1) / 2 - 16 / k] : [(x0 + x1) / 2, y0 - 8 / k];
+  }
+  selTag.text(view.selPoint ? COUNTRY[BY_ID[id]].name : "");
+  resetBtn.classList.toggle("show", !!f);
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (animate && !reduce) svg.transition().duration(950).ease(d3.easeCubicInOut).call(zoom.transform, t);
+  else svg.call(zoom.transform, t);
 }
 
 draw();
-let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(draw, 120); });
-const fromHash = () => { const h = location.hash.slice(1); select(COUNTRY[h] ? h : null, true); };
+let rt, lastW = innerWidth;
+addEventListener("resize", () => { if (innerWidth === lastW) return; lastW = innerWidth; clearTimeout(rt); rt = setTimeout(draw, 120); });
+const fromHash = () => select(location.hash.slice(1) || null, true);
 addEventListener("hashchange", fromHash);
+addEventListener("keydown", (e) => { if (e.key === "Escape" && current) select(null); });
 fromHash();
 </script>
 </body>
