@@ -2,6 +2,8 @@
 
 `index.html` is the front page and the hub: a 3D chip where each part opens one part of the project (see `CHIP_PAGE_NOTES.md`). The parts are, in story order: Who builds AI (story frame 1), The field is narrowing (frame 2), The compute race (frame 3), US vs China (section 3) and Chip policy (`chip-policy.html`). The "Start the story" button opens `story/index.html`.
 
+**US–China data map (`map.html`).** The second button on the front page opens a world map where the United States and China glow on hover. Clicking one (or opening `map.html#us` / `map.html#cn`) shows its key numbers and an index of every page and section on the site with data about that country: story frames 4–6, `country-share/`, the chip-policy dashboard and the who-builds lab explorer. Counts are computed in the browser from `data/dashboard_data.js` and `prototype-who-builds/data/who_builds.js`. The index text and links are in `buildCountry()` in `map.html`; the anchors it links to are `story/index.html#frameLabs`, `#frame5`, `#frame7`, `chip-policy.html#events`, `#reactions`, `#explorer`, `#correlation`, `#brush` and `prototype-who-builds/index.html#timelinePanel`, `#labs`, `#concentration`. Map shapes are bundled (`data/world_110m.js`, `vendor/topojson-client.min.js`), so it works offline.
+
 ---
 
 # Chip Policy Shock Map (`chip-policy.html`)

@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>US–China Data Map</title>
+<meta name="description" content="Interactive world map of the project's US and China data. Click a country to see every page with relevant data.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* same navy theme, fonts and US/China colors as chip/chip.css and story/story.css */
+  --bg:#0b1530; --ink:#e8ecf6; --ink-2:#aab5cf; --ink-3:#8d98b6;
+  --line:#2b3b67; --line-hi:#5a74b0;
+  --cyan:#9cc4ff; --blue:#3987e5;
+  --card:rgba(21,35,74,.72);
+  --land:#1a2a55; --land-edge:#2b3b67;
+  --us:#3987e5; --us-hi:#7fb3f5;
+  --cn:#f0807b; --cn-hi:#ff9a94;
+  --f-display:"Fraunces",Georgia,"Times New Roman",serif;
+  --f-body:"Source Sans 3","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --ease:cubic-bezier(.2,.7,.1,1);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--f-body);overflow-x:hidden;-webkit-font-smoothing:antialiased;min-height:100vh}
+.bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.bg::before{content:"";position:absolute;inset:-20%;
+  background:radial-gradient(40% 35% at 18% 20%,rgba(57,135,229,.16),transparent 70%),
+             radial-gradient(35% 30% at 82% 30%,rgba(240,128,123,.09),transparent 70%);
+  animation:drift 22s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate3d(3%,-2%,0) scale(1.05)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+.wrap{position:relative;z-index:1;max-width:1440px;margin:0 auto;padding:40px 32px 40px}
+.back{display:inline-flex;gap:8px;align-items:center;font:700 12px/1 var(--f-body);letter-spacing:.18em;text-transform:uppercase;color:var(--ink-2);text-decoration:none}
+.back:hover{color:var(--cyan)}
+header{margin:22px 0 26px;animation:fadeUp .8s var(--ease) both}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font:700 12px/1 var(--f-body);letter-spacing:.32em;text-transform:uppercase;color:var(--cyan)}
+.eyebrow::before{content:"";width:28px;height:1px;background:linear-gradient(90deg,transparent,var(--cyan))}
+h1{margin:12px 0 10px;font:800 clamp(36px,5vw,64px)/1.02 var(--f-display);letter-spacing:-.015em;color:#fff}
+.lede{max-width:640px;color:var(--ink-2);margin:0}
+
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:20px;align-items:start;animation:fadeUp 1s var(--ease) .15s both}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.mapbox{position:relative;overflow:hidden;padding:8px}
+#map{display:block;width:100%;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;padding:6px 14px 10px;font-size:12px;color:var(--ink-2)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+
+/* map */
+.graticule{fill:none;stroke:rgba(120,170,255,.07);stroke-width:.6}
+.sphere{fill:rgba(8,16,34,.5);stroke:rgba(120,170,255,.18)}
+.land{fill:var(--land);stroke:var(--land-edge);stroke-width:.4}
+.halo{opacity:.35;pointer-events:none;transition:opacity .35s var(--ease)}
+.halo.us{fill:var(--us)} .halo.cn{fill:var(--cn)}
+.hot .halo{animation:breathe 3.2s ease-in-out infinite}
+.hot.cn .halo{animation-delay:-1.6s}
+@keyframes breathe{50%{opacity:.6}}
+.focus-c{cursor:pointer;outline:none}
+.focus-c .shape{stroke-width:.8;transition:fill .3s,stroke .3s,stroke-width .3s}
+.focus-c.us .shape{fill:#24589c;stroke:var(--us-hi)}
+.focus-c.cn .shape{fill:#a8504c;stroke:var(--cn-hi)}
+.focus-c:hover .halo,.focus-c:focus-visible .halo,.focus-c.on .halo{opacity:1;animation:none}
+.focus-c:hover .shape,.focus-c:focus-visible .shape,.focus-c.on .shape{stroke-width:1.6}
+.focus-c.us:hover .shape,.focus-c.us:focus-visible .shape,.focus-c.us.on .shape{fill:var(--us)}
+.focus-c.cn:hover .shape,.focus-c.cn:focus-visible .shape,.focus-c.cn.on .shape{fill:var(--cn)}
+.arc{fill:none;stroke:url(#arcGrad);stroke-width:1.4;stroke-dasharray:3 7;opacity:.75;animation:flow 1.6s linear infinite;pointer-events:none}
+@keyframes flow{to{stroke-dashoffset:-20}}
+.tag{pointer-events:none}
+.tag .name{font:700 13px var(--f-body);letter-spacing:.2em;text-transform:uppercase;fill:#fff;paint-order:stroke;stroke:rgba(11,21,48,.9);stroke-width:4px}
+.tag .stat{font:600 12px var(--f-body);fill:var(--ink-2);paint-order:stroke;stroke:rgba(11,21,48,.9);stroke-width:4px}
+.tag .dot{stroke:#fff;stroke-width:1.2}
+.tip{position:fixed;pointer-events:none;z-index:5;padding:8px 11px;border-radius:10px;background:rgba(11,21,48,.95);border:1px solid var(--line-hi);font-size:12.5px;color:var(--ink);opacity:0;transform:translateY(4px);transition:opacity .15s,transform .15s;max-width:240px}
+.tip.show{opacity:1;transform:none}
+.tip b{color:#fff}
+
+/* index panel */
+.panel{padding:22px 22px 18px;min-height:100%}
+.panel h2{margin:0 0 4px;font:700 26px/1.15 var(--f-display);letter-spacing:-.01em;color:#fff}
+.panel .sub{margin:0 0 16px;color:var(--ink-2);font-size:13.5px}
+.pick{display:grid;gap:10px;margin-top:16px}
+.pick button{all:unset;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:rgba(4,8,20,.45);transition:border-color .3s,box-shadow .3s,transform .3s var(--ease)}
+.pick button:hover,.pick button:focus-visible{transform:translateX(3px)}
+.pick button.us:hover,.pick button.us:focus-visible{border-color:var(--us);box-shadow:0 0 22px -6px var(--us)}
+.pick button.cn:hover,.pick button.cn:focus-visible{border-color:var(--cn);box-shadow:0 0 22px -6px var(--cn)}
+.pick b{font:700 17px var(--f-display)}
+.pick span{color:var(--ink-2);font-size:12.5px}
+.flagline{display:flex;align-items:center;gap:10px;margin-bottom:6px;font:700 11.5px/1 var(--f-body);letter-spacing:.24em;text-transform:uppercase}
+.flagline i{width:8px;height:8px;border-radius:50%}
+.us-c{color:var(--us-hi)} .us-c i{background:var(--us);box-shadow:0 0 10px var(--us)}
+.cn-c{color:var(--cn-hi)} .cn-c i{background:var(--cn);box-shadow:0 0 10px var(--cn)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 18px}
+.stat{padding:10px 10px 9px;border-radius:10px;border:1px solid var(--line);background:rgba(4,8,20,.4)}
+.stat .v{font:700 22px/1.1 var(--f-display);color:#fff}
+.stat .l{font-size:11.5px;line-height:1.3;color:var(--ink-2);margin-top:3px}
+.panel h3{margin:18px 0 8px;font:700 11.5px/1 var(--f-body);letter-spacing:.24em;text-transform:uppercase;color:var(--ink-3)}
+.idx{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.idx a{display:block;padding:11px 13px;border-radius:11px;border:1px solid var(--line);background:rgba(4,8,20,.35);color:inherit;text-decoration:none;transition:border-color .25s,background .25s,transform .3s var(--ease)}
+.idx a:hover,.idx a:focus-visible{border-color:var(--line-hi);background:rgba(20,40,80,.45);transform:translateX(3px);outline:none}
+.idx .pg{font:700 10.5px/1 var(--f-body);letter-spacing:.16em;text-transform:uppercase;color:var(--cyan)}
+.idx .sec{display:flex;justify-content:space-between;gap:8px;margin:5px 0 3px;font:700 15.5px/1.25 var(--f-body);color:#fff}
+.idx .sec::after{content:"→";color:var(--ink-3);transition:color .25s}
+.idx a:hover .sec::after{color:var(--cyan)}
+.idx .d{font-size:12.5px;line-height:1.45;color:var(--ink-2)}
+.ev{list-style:none;margin:0;padding:0}
+.ev li{display:grid;grid-template-columns:78px 1fr;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-2)}
+.ev time{font-variant-numeric:tabular-nums;color:var(--ink-3)}
+.close{all:unset;cursor:pointer;float:right;font-size:12px;color:var(--ink-3);padding:4px 2px}
+.close:hover{color:var(--cyan)}
+.swap{animation:fadeUp .45s var(--ease)}
+.foot{margin-top:18px;color:var(--ink-3);font-size:12px}
+
+@media (max-width:1080px){.layout{grid-template-columns:1fr}}
+@media (max-width:640px){
+  .wrap{padding:28px 16px}
+  .stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .stat .v{font-size:18px}
+  .tag .stat{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+<main class="wrap">
+  <a class="back" href="index.html">← Who builds AI models?</a>
+  <header>
+    <div class="eyebrow">A data story · CS 1710</div>
+    <h1>US–China Data Map</h1>
+    <p class="lede">Every number our project collected about the United States and China, in one place. Hover over a glowing country, then click it to see every page on the site with data about it.</p>
+  </header>
+
+  <div class="layout">
+    <div class="box mapbox">
+      <svg id="map" role="group" aria-label="World map. The United States and China are highlighted and can be selected."></svg>
+      <div class="legend">
+        <span><i style="background:var(--us)"></i>United States</span>
+        <span><i style="background:var(--cn)"></i>China</span>
+        <span><i style="background:var(--land)"></i>Not covered in this project</span>
+      </div>
+    </div>
+    <aside class="box panel" id="panel" aria-live="polite"></aside>
+  </div>
+
+  <p class="foot">Sources: our US–China AI-chip event log (<span id="evRange"></span>), daily stock prices, and Epoch AI's Notable AI Models dataset. Map: Natural Earth via world-atlas.</p>
+</main>
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script src="prototype-who-builds/d3.v7.min.js"></script>
+<script src="vendor/topojson-client.min.js"></script>
+<script src="data/world_110m.js"></script>
+<script src="data/dashboard_data.js"></script>
+<script src="prototype-who-builds/data/who_builds.js"></script>
+<script>
+/* ------------------------------------------------------------
+   All counts are computed from the project's data files, so they
+   stay correct when the data is rebuilt.
+   ------------------------------------------------------------ */
+const EVENTS = window.DASHBOARD_DATA.events;
+const COMPANIES = window.DASHBOARD_DATA.companies;
+const MODELS = window.WHO_BUILDS.models;
+const fmt = d3.format(",");
+const pct = (a, b) => Math.round((100 * a) / b) + "%";
+const yearOf = (d) => d.slice(0, 4);
+const firstYear = d3.min(EVENTS, (e) => yearOf(e.date)), lastYear = d3.max(EVENTS, (e) => yearOf(e.date));
+document.getElementById("evRange").textContent = `${EVENTS.length} events, ${firstYear}–${lastYear}`;
+
+const diplomacy = EVENTS.filter((e) => e.category === "Diplomacy");
+const usActions = EVENTS.filter((e) => e.category.startsWith("US "));
+const cnActions = EVENTS.filter((e) => e.category === "China Action");
+const byCat = (list) => d3.rollups(list, (v) => v.length, (e) => e.category).sort((a, b) => b[1] - a[1]);
+
+function topLabs(country, n) {
+  const c = new Map();
+  MODELS.filter((m) => m.country === country).forEach((m) => m.orgs.forEach((o) => c.set(o, (c.get(o) || 0) + 1)));
+  return [...c].sort((a, b) => b[1] - a[1]).slice(0, n);
+}
+function modelStats(country) {
+  const ms = MODELS.filter((m) => m.country === country);
+  const ind = ms.filter((m) => m.sector === "Industry only").length;
+  const acad = ms.filter((m) => m.sector.startsWith("Academia")).length;
+  const recent = ms.filter((m) => m.year >= 2024).length;
+  const recentAll = MODELS.filter((m) => m.year >= 2024).length;
+  return { n: ms.length, share: pct(ms.length, MODELS.length), ind, acad, recent, recentShare: pct(recent, recentAll) };
+}
+const short = (s) => s.replace(/ \(.*\)$/, "").replace(" University", " U.");
+const usCos = Object.keys(COMPANIES).filter((k) => k !== "TSM");
+const coNames = (ks) => ks.map((k) => COMPANIES[k].name.replace(/\/.*| \(.*/, "")).join(", ").replace(/, ([^,]*)$/, " and $1");
+
+/* ---------- per-country content ---------- */
+function buildCountry(key) {
+  const isUS = key === "us";
+  const ms = modelStats(isUS ? "US" : "China");
+  const labs = topLabs(isUS ? "US" : "China", 3).map(([l, n]) => `${short(l)} (${n})`).join(", ");
+  const acts = isUS ? usActions : cnActions;
+  const cats = byCat(acts).map(([c, n]) => `${n} ${c.replace(/^US /, "").toLowerCase()}`).join(", ");
+  const span = `${yearOf(acts[0].date)}–${yearOf(acts[acts.length - 1].date)}`;
+  const C = "chip-policy.html", W = "prototype-who-builds/index.html", S = "story/index.html";
+  const P1 = "Chip Policy Shock Map", P2 = "Who builds: lab explorer", PS = "The story", PC = "Country share";
+  const who = isUS ? "US" : "Chinese";
+  const storyItems = [
+    { pg: PS, sec: "Frame 4 · The busiest labs are all American or Chinese", href: S + "#frameLabs",
+      d: `Every lab behind a notable model since 2024. Switch to "By country" to see the ${who} labs grouped together.` },
+    { pg: PS, sec: "Frame 5 · China's share", href: S + "#frame5",
+      d: isUS ? `The US share of each year's notable models, next to China's, with key US–China chip moments marked.`
+              : `China's share of each year's notable models kept rising after the October 2022 US chip controls.` },
+    { pg: PC, sec: "Where notable AI models come from", href: "country-share/index.html",
+      d: `The full country-share chart with its data table, year by year.` },
+    { pg: PS, sec: "Frame 6 · The takeaway", href: S + "#frame7",
+      d: `A few US and Chinese companies now build the AI that matters.` },
+  ];
+
+  const index = storyItems.concat(isUS ? [
+    { pg: P1, sec: "Event table", href: C + "#events",
+      d: `${acts.length} US government actions (${cats}), ${span}, plus ${diplomacy.length} US–China diplomacy events.` },
+    { pg: P1, sec: "Reaction by event type", href: C + "#reactions",
+      d: `How the stocks moved 1, 5 and 20 trading days after each US export control and tariff.` },
+    { pg: P1, sec: "3D explorer", href: C + "#explorer",
+      d: `Daily prices since ${firstYear} for ${usCos.length} US companies: ${coNames(usCos)}, with every event marked.` },
+    { pg: P1, sec: "Daily-return correlation", href: C + "#correlation",
+      d: `How closely ${coNames(usCos)} move together, day to day and around events.` },
+    { pg: P2, sec: "Notable models per year", href: W + "#timelinePanel",
+      d: `All notable models per year by sector. Drag a year range to filter the lab view to it. ${fmt(ms.n)} of the models are American (${ms.share}).` },
+    { pg: P2, sec: "Labs in the selected years", href: W + "#labs",
+      d: `US labs are the blue bubbles. Top US labs overall: ${labs}. ${fmt(ms.ind)} US models came from industry alone, ${fmt(ms.acad)} involved academia.` },
+    { pg: P2, sec: "How concentrated is it?", href: W + "#concentration",
+      d: `How few labs, most of them American, produce most notable models.` },
+  ] : [
+    { pg: P1, sec: "Event table", href: C + "#events",
+      d: `${acts.length} Chinese government actions (antitrust probes, import blocks, mineral export curbs), ${span}, plus ${diplomacy.length} US–China diplomacy events and ${usActions.length} US export controls and tariffs.` },
+    { pg: P1, sec: "Reaction by event type", href: C + "#reactions",
+      d: `How Nvidia, TSMC, Alphabet and AMD reacted to China's countermeasures, compared with US measures.` },
+    { pg: P1, sec: "3D explorer", href: C + "#explorer",
+      d: `Plot each "China Action" event against its 1-, 5- and 20-day stock reaction.` },
+    { pg: P2, sec: "Notable models per year", href: W + "#timelinePanel",
+      d: `All notable models per year by sector. Drag a year range to filter the lab view to it. ${fmt(ms.n)} of the models are Chinese (${ms.share}).` },
+    { pg: P2, sec: "Labs in the selected years", href: W + "#labs",
+      d: `Chinese labs are the red bubbles. Top Chinese labs overall: ${labs}. ${fmt(ms.ind)} Chinese models came from industry alone, ${fmt(ms.acad)} involved academia.` },
+    { pg: P2, sec: "How concentrated is it?", href: W + "#concentration",
+      d: `Where Chinese labs rank among the handful of labs that produce most models.` },
+  ]);
+
+  const stats = isUS
+    ? [[fmt(ms.n), "notable AI models"], [acts.length, "government actions in our event log"], [usCos.length + " of " + Object.keys(COMPANIES).length, "stocks we track are US companies"]]
+    : [[fmt(ms.n), "notable AI models"], [acts.length, "government actions in our event log"], [usActions.length, "US export controls & tariffs in the same log"]];
+
+  return {
+    key, name: isUS ? "United States" : "China",
+    sub: isUS
+      ? `${ms.share} of all notable AI models, and ${ms.recentShare} of those released since 2024.`
+      : `${ms.share} of all notable AI models, and ${ms.recentShare} of those released since 2024.`,
+    stats, index, recent: acts.slice(-3).reverse(),
+    tag: `${fmt(ms.n)} models · ${acts.length} policy actions`,
+  };
+}
+const COUNTRY = { us: buildCountry("us"), cn: buildCountry("cn") };
+const ISO = { "840": "us", "156": "cn" };
+
+/* ---------- side panel ---------- */
+const panel = document.getElementById("panel");
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+function renderIntro() {
+  panel.innerHTML = `<div class="swap">
+    <h2>Pick a country</h2>
+    <p class="sub">The glowing countries are the ones our data covers. Click one on the map, or choose below, to see an index of every page on the site with data about it.</p>
+    <div class="pick">
+      ${["us", "cn"].map((k) => `<button class="${k}" data-k="${k}"><span><b class="${k}-c">${COUNTRY[k].name}</b><br><span>${esc(COUNTRY[k].tag)}</span></span><span>→</span></button>`).join("")}
+    </div></div>`;
+  panel.querySelectorAll("button[data-k]").forEach((b) => b.addEventListener("click", () => select(b.dataset.k)));
+}
+
+function renderCountry(c) {
+  panel.innerHTML = `<div class="swap">
+    <button class="close" id="closeP" aria-label="Back to country list">✕ Close</button>
+    <div class="flagline ${c.key}-c"><i></i>Country index</div>
+    <h2>${c.name}</h2>
+    <p class="sub">${esc(c.sub)}</p>
+    <div class="stats">${c.stats.map(([v, l]) => `<div class="stat"><div class="v">${esc(v)}</div><div class="l">${esc(l)}</div></div>`).join("")}</div>
+    <h3>Pages with ${c.name} data</h3>
+    <ul class="idx">${c.index.map((x) => `<li><a href="${x.href}"><div class="pg">${esc(x.pg)}</div><div class="sec">${esc(x.sec)}</div><div class="d">${esc(x.d)}</div></a></li>`).join("")}</ul>
+    <h3>Latest in our event log</h3>
+    <ul class="ev">${c.recent.map((e) => `<li><time datetime="${e.date}">${e.date}</time><span>${esc(e.event)}</span></li>`).join("")}</ul>
+  </div>`;
+  document.getElementById("closeP").addEventListener("click", () => select(null));
+}
+
+let current = null;
+function select(k, fromHash) {
+  current = k;
+  d3.selectAll(".focus-c").classed("on", (d) => ISO[d.id] === k);
+  k ? renderCountry(COUNTRY[k]) : renderIntro();
+  if (!fromHash) history.replaceState(null, "", k ? "#" + k : location.pathname + location.search);
+  if (k && matchMedia("(max-width:1080px)").matches) panel.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+/* ---------- map ---------- */
+const world = topojson.feature(WORLD_TOPO, WORLD_TOPO.objects.countries);
+const land = { type: "FeatureCollection", features: world.features.filter((f) => f.id !== "010") }; // drop Antarctica
+const svg = d3.select("#map");
+const tip = document.getElementById("tip");
+const ANCHOR = { us: [-98, 39], cn: [103, 34] };
+
+function draw() {
+  const W = svg.node().parentNode.clientWidth - 16;
+  const H = Math.round(W * 0.5);
+  svg.attr("viewBox", `0 0 ${W} ${H}`).selectAll("*").remove();
+  const proj = d3.geoNaturalEarth1().fitExtent([[6, 6], [W - 6, H - 6]], land);
+  const path = d3.geoPath(proj);
+
+  const defs = svg.append("defs");
+  const blur = defs.append("filter").attr("id", "glow").attr("x", "-50%").attr("y", "-50%").attr("width", "200%").attr("height", "200%");
+  blur.append("feGaussianBlur").attr("stdDeviation", Math.max(4, W / 160));
+  const g = defs.append("linearGradient").attr("id", "arcGrad").attr("gradientUnits", "userSpaceOnUse");
+
+  svg.append("path").attr("class", "sphere").attr("d", path({ type: "Sphere" }));
+  svg.append("path").attr("class", "graticule").attr("d", path(d3.geoGraticule10()));
+  svg.append("g").selectAll("path").data(land.features.filter((f) => !ISO[f.id]))
+    .join("path").attr("class", "land").attr("d", path);
+
+  // US <-> China arc (drawn in screen space, over the Atlantic side so it stays on the map)
+  const [ux, uy] = proj(ANCHOR.us), [cx, cy] = proj(ANCHOR.cn);
+  g.attr("x1", ux).attr("x2", cx).attr("y1", uy).attr("y2", cy);
+  g.append("stop").attr("offset", 0).attr("stop-color", "var(--us)");
+  g.append("stop").attr("offset", 1).attr("stop-color", "var(--cn)");
+  svg.append("path").attr("class", "arc").attr("d", `M${ux},${uy} Q${(ux + cx) / 2},${Math.min(uy, cy) - H * 0.32} ${cx},${cy}`);
+
+  const focus = svg.append("g").selectAll("g").data(land.features.filter((f) => ISO[f.id]))
+    .join("g")
+    .attr("class", (d) => `focus-c hot ${ISO[d.id]}`)
+    .classed("on", (d) => ISO[d.id] === current)
+    .attr("tabindex", 0).attr("role", "button")
+    .attr("aria-label", (d) => `${COUNTRY[ISO[d.id]].name}: ${COUNTRY[ISO[d.id]].tag}. Open index of pages.`)
+    .on("click", (e, d) => select(ISO[d.id]))
+    .on("keydown", (e, d) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(ISO[d.id]); } })
+    .on("mousemove", (e, d) => {
+      const c = COUNTRY[ISO[d.id]];
+      tip.innerHTML = `<b>${c.name}</b><br>${esc(c.tag)}<br><span style="color:var(--cyan)">Click for the page index</span>`;
+      const x = Math.min(e.clientX + 14, innerWidth - 250);
+      tip.style.left = x + "px"; tip.style.top = e.clientY + 14 + "px"; tip.classList.add("show");
+    })
+    .on("mouseleave", () => tip.classList.remove("show"));
+  focus.append("path").attr("class", (d) => `halo ${ISO[d.id]}`).attr("filter", "url(#glow)").attr("d", path);
+  focus.append("path").attr("class", "shape").attr("d", path);
+
+  // labels
+  const tags = svg.append("g").selectAll("g").data(["us", "cn"]).join("g").attr("class", "tag")
+    .attr("transform", (k) => { const [x, y] = proj(ANCHOR[k]); return `translate(${x},${y})`; });
+  tags.append("circle").attr("class", "dot").attr("r", 3.5).attr("fill", (k) => k === "us" ? "var(--us)" : "var(--cn)");
+  tags.append("text").attr("class", "name").attr("x", 9).attr("y", -4).text((k) => k === "us" ? "United States" : "China");
+  tags.append("text").attr("class", "stat").attr("x", 9).attr("y", 12).text((k) => COUNTRY[k].tag);
+}
+
+draw();
+let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(draw, 120); });
+const fromHash = () => { const h = location.hash.slice(1); select(COUNTRY[h] ? h : null, true); };
+addEventListener("hashchange", fromHash);
+fromHash();
+</script>
+</body>
+</html>

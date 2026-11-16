@@ -39,6 +39,9 @@ h1 { font: 800 clamp(2.6rem, 5.2vw, 4.6rem)/1 var(--f-display); letter-spacing: 
   box-shadow: 0 0 0 0 rgba(127, 179, 245, .0), 0 10px 26px rgba(2, 6, 20, .45); transition: box-shadow .2s, transform .2s; }
 .cta:hover { box-shadow: 0 0 0 5px rgba(127, 179, 245, .22), 0 10px 26px rgba(2, 6, 20, .45); transform: translateY(-1px); }
 .cta:focus-visible { outline: 3px solid #7fb3f5; outline-offset: 3px; }
+.cta-row { display: flex; flex-wrap: wrap; gap: .6rem; }
+.cta.cta-2 { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--navy-line); }
+.cta.cta-2:hover { box-shadow: inset 0 0 0 1.5px #7fb3f5, 0 0 0 5px rgba(127, 179, 245, .14); }
 .hint { margin: 0; font-size: .95rem; color: var(--ink-2); max-width: 26rem; }
 .hint-touch { display: none; }
 

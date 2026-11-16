@@ -133,14 +133,14 @@ footer p{margin:6px 0}
     <div class="f"><label class="chk"><input type="checkbox" id="relOnly" checked> Only events tagged to each company</label></div>
   </section>
 
-  <section class="card panel">
+  <section class="card panel" id="brush">
     <div class="panel-h">
       <div><h2>Brush a date range</h2><p class="note">Growth of $100 invested on the first day shown (log scale). Drag the handles in the strip below, or drag across the chart to zoom in. Double-click to reset. Every chart below follows this range.</p></div>
     </div>
     <div id="brush"></div>
   </section>
 
-  <section class="card panel">
+  <section class="card panel" id="explorer">
     <div class="panel-h">
       <div><h2>3D explorer</h2><p class="note" id="modeNote"></p></div>
       <div class="axes">
@@ -173,7 +173,7 @@ footer p{margin:6px 0}
     </div>
   </section>
 
-  <section class="grid2">
+  <section class="grid2" id="correlation">
     <div class="card panel">
       <h2>Daily-return correlation</h2>
       <p class="note">How closely the companies' daily returns move together within the brushed range.</p>
@@ -186,13 +186,13 @@ footer p{margin:6px 0}
     </div>
   </section>
 
-  <section class="card panel">
+  <section class="card panel" id="reactions">
     <h2>Reaction by event type</h2>
     <p class="note">Each dot is one company's return from the close before an event to 5 trading days later. The tick marks each company's median. A historical event study, not a forecast.</p>
     <div id="strip"></div>
   </section>
 
-  <section class="card panel">
+  <section class="card panel" id="events">
     <h2>Event table</h2>
     <p class="note">5-day reactions per company. Click a row to highlight it in the charts.</p>
     <div class="tbl-wrap">
