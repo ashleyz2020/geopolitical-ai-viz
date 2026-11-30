@@ -74,7 +74,7 @@ def main():
     for m in rows:
         for lab, cid in m["pairs"]:
             votes[lab][cid] += 1
-    lab_home = {lab: v.most_common(1)[0][0] for lab, v in votes.items()}
+    lab_home = {lab: min(v.items(), key=lambda kv: (-kv[1], kv[0]))[0] for lab, v in votes.items()}  # ties: lowest id, so rebuilds match
 
     last_year = max(m["year"] for m in rows)
     years = list(range(FIRST_YEAR, last_year + 1))
@@ -89,7 +89,8 @@ def main():
         out[cid] = {
             "name": name, "n": len(ms), "recent": sum(m["year"] >= 2024 for m in ms),
             "first": min(m["year"] for m in ms), "last": max(m["year"] for m in ms),
-            "labs": labs.most_common(5), "labCount": len(labs),
+            "labs": sorted(labs.items(), key=lambda kv: (-kv[1], kv[0]))[:5],  # ties by name, so rebuilds match
+            "labCount": len(labs),
             "years": [per_year.get(y, 0) for y in years],
         }
         if cid in DOTS:

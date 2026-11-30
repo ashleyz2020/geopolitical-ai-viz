@@ -1,4 +1,69 @@
-# Trends in AI
+# Trends in AI: Who Builds AI Models?
+
+A web-based data story for CS 1710 (Fall 2026) by Praneel Khiantani, Amy Munoz and Ashley Zheng. It follows notable
+AI models from 2012 to 2026: the shift from universities to companies, the narrowing to a few labs, rising training
+costs, and the US–China race and chip policy.
+
+**Website:** https://ashleyz2020.github.io/geopolitical-ai-viz/ (GitHub Pages, served from `main`)
+
+## How to run
+
+No build step is needed to view the site. Every library and data file is bundled in the repo, so it works offline.
+
+- **Easiest:** open `index.html` in a browser (Chrome, Firefox, Safari or Edge).
+- **Or serve it locally:** from the repo root run `python3 -m http.server 8000` and open http://localhost:8000.
+
+| Page | What it is |
+|---|---|
+| `index.html` | Front page: 3D chip; each part opens one part of the story |
+| `story/index.html` | The scrolling data story (Frames 1–6 and "What this means for you") |
+| `map.html` | US–China data map with the "Where AI comes from" lab layer and then-vs-now switch |
+| `chip-policy.html` | Chip Policy Shock Map: stock moves around US–China policy events |
+| `prototype-who-builds/index.html` | Lab explorer dashboard (sector timeline, lab bubbles, concentration curve) |
+| `country-share/index.html` | Country share of notable models, with data table |
+
+## Libraries
+
+All bundled locally (no CDN needed):
+
+| Library | Version | Used for | File |
+|---|---|---|---|
+| D3 | 7.9.0 | Story charts, lab explorer, map | `prototype-who-builds/d3.v7.min.js` |
+| three.js | 0.170.0 | 3D chip on the front page | `vendor/three/three.chip.min.js` (custom bundle) |
+| Plotly.js | 2.35.2 | Chip Policy Shock Map | `vendor/plotly.min.js` |
+| Scrollama | bundled | Scroll-driven steps in the story | `story/vendor/scrollama.min.js` |
+| topojson-client | 3.1.0 | Map shapes | `vendor/topojson-client.min.js` |
+
+Fonts (Fraunces, Source Sans 3) load from Google Fonts; without internet the pages fall back to system fonts.
+
+## Data
+
+See **[DATA.md](DATA.md)** for every data file and its fields. Main sources: Epoch AI's Notable AI Models dataset,
+the team's US–China chip policy event list, daily stock prices (yfinance), and a team-made sheet of sourced lab locations.
+
+## Rebuilding the data (optional)
+
+The generated `.js` data files are already in the repo. To rebuild them (Python 3.10+, `pip install -r requirements.txt`):
+
+```bash
+python scripts/build_who_builds_data.py   # Epoch CSV -> prototype-who-builds/data/who_builds.js
+python scripts/build_country_share.py     # -> country-share/data/country_share.js
+python scripts/build_frontier.py          # -> story/data/frontier.js (Frame 3)
+python scripts/build_country_index.py     # -> data/country_index.js (map)
+python scripts/build_lab_map.py           # data/lab_locations.csv -> data/lab_map.js (map lab layer)
+python scripts/build_events_excel.py      # scripts/events_data.py -> data/events.csv + .xlsx
+python scripts/fetch_prices.py            # download prices (needs internet)
+python scripts/build_dashboard_data.py    # prices + events -> data/dashboard_data.js
+python scripts/build_policy_strip.py      # -> story/data/policy_events.js
+python scripts/check_story_numbers.py     # recompute every number on the story page; fails if one is off
+```
+
+The 3D chip model and three.js bundle are rebuilt with Node from `scripts/chip/` (`npm install && npm run build`); this
+is only needed if the model changes.
+
+---
+
+## Page notes
 
 `index.html` is the front page and the hub: a 3D chip where each part opens one part of the project (see `CHIP_PAGE_NOTES.md`). The parts are, in story order: Who builds AI (story frame 1), The field is narrowing (frame 2), The compute race (frame 3), US vs China (section 3) and Chip policy (`chip-policy.html`). The "Start the story" button opens `story/index.html`.
 
