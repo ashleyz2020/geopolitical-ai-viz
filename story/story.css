@@ -421,3 +421,44 @@ main { padding-bottom: 1rem; }
   .msg-stats, .takeaways, .foot-grid { grid-template-columns: 1fr; }
   .foot { padding-bottom: 6rem; }
 }
+
+/* ---------- "What this means for you": everything rises in, one piece after another ---------- */
+.you-head { display: grid; grid-template-columns: minmax(0, 44rem) 220px; align-items: center; justify-content: start; gap: 2.5rem; margin-bottom: 1.8rem; }
+.you-intro { margin: 0; }
+.you-fig { width: 220px; overflow: visible; }
+.you-shadow { fill: rgba(0, 0, 0, .4); transform-box: fill-box; transform-origin: center; animation: you-shadow 4s ease-in-out infinite; }
+.you-bob { animation: you-bob 4s ease-in-out infinite; }
+.you-body { fill: var(--t-us); }
+.you-skin { fill: #f1c9a5; }
+.you-hair { fill: #2a1f1a; }
+.you-lid { fill: #dfe6f5; }
+.you-base { fill: #9fadcf; }
+.you-logo { font: 700 13px/1 ui-monospace, Menlo, monospace; fill: var(--navy); text-anchor: middle; }
+.you-tok { font: 700 15px/1 ui-monospace, Menlo, monospace; transform-box: fill-box; transform-origin: center;
+  animation: you-float 5s ease-in-out infinite; animation-delay: calc(var(--d, 0) * -1s); }
+.you-tok.t1 { fill: var(--t-acad); }
+.you-tok.t2 { fill: var(--t-ind); }
+.you-tok.t3 rect { fill: none; stroke: var(--t-joint); stroke-width: 2; }
+.you-tok.t3 path { stroke: var(--t-joint); stroke-width: 1.6; stroke-linecap: round; }
+@keyframes you-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes you-shadow { 0%, 100% { transform: scaleX(1); opacity: 1; } 50% { transform: scaleX(.86); opacity: .6; } }
+@keyframes you-float { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-10px) rotate(8deg); } }
+
+/* sequence: kicker, title, write-up + figure, card 1, 2, 3, source (order set by --i; class added in story.js) */
+.js #frameYou:not(.is-up) .you-up { opacity: 0; }
+.js #frameYou.is-up .you-up { animation: you-in .9s cubic-bezier(.2, .7, .2, 1) backwards; animation-delay: calc(var(--i, 0) * 320ms); }
+.js #frameYou.is-up .you-title { animation-name: you-title; }
+.js #frameYou.is-up .you-fig { animation-name: you-fig; }
+.js #frameYou.is-up .you-cards li::before { animation: you-pop .55s cubic-bezier(.3, 1.6, .5, 1) backwards; animation-delay: calc(var(--i, 0) * 320ms + 450ms); }
+.you-cards li { transition: transform .25s ease, border-color .25s ease; }
+#frameYou.is-up .you-cards li:hover { transform: translateY(-4px); border-color: rgba(127, 179, 245, .45); }
+@keyframes you-in { from { opacity: 0; transform: translateY(60px); } 60% { opacity: 1; } to { opacity: 1; transform: none; } }
+@keyframes you-title { from { opacity: 0; transform: translateY(40px) scale(.9); } 70% { opacity: 1; transform: translateY(-4px) scale(1.02); } to { opacity: 1; transform: none; } }
+@keyframes you-fig { from { opacity: 0; transform: translateY(40px) scale(.6); } 70% { opacity: 1; transform: scale(1.06); } to { opacity: 1; transform: none; } }
+@keyframes you-pop { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: none; } }
+
+@media (max-width: 640px) { .you-head { grid-template-columns: minmax(0, 1fr) 120px; gap: 1rem; align-items: start; } .you-fig { width: 120px; } }
+@media (prefers-reduced-motion: reduce) {
+  .you-bob, .you-shadow, .you-tok, .you-up, .you-cards li::before { animation: none !important; }
+  .js #frameYou .you-up { opacity: 1 !important; transform: none !important; }
+}

@@ -103,6 +103,13 @@ check("Frame 6: three most active labs 2024-2026", c[:3], [("OpenAI", 50), ("Goo
 check("Frame 6: US / China / both 2024-2026", (n(b, country="US"), n(b, country="China"), n(b, country="US + China")), (166, 92, 4))
 check("Frame 6: models from OpenAI, Google or Alibaba 2024-2026",
       share(sum(bool({"OpenAI", "Google", "Alibaba"} & set(m["orgs"])) for m in b), len(b)), "38% (109 of 289)")
+uni = [m for m in b if m["sector"] in ("Academia only", "Academia + Industry")]
+check("For you: university models built with a company 2024-2026",
+      (sum(m["sector"] == "Academia + Industry" for m in uni), len(uni)), (18, 23))
+ACC = {r["Model"]: r["Model accessibility"] for r in csv.DictReader(open(CSV_PATH, encoding="utf-8"))}
+openw = [m for m in b if ACC.get(m["name"], "").startswith("Open weights")]
+check("For you: open-weight models 2024-2026, and how many Chinese",
+      (len(openw), len(b), n(openw, country="China")), (112, 289, 59))
 check("Frame 4 chart: labs and lab credits 2024-2026", (len(c), sum(k for _, k in c)), (89, 345))
 home = lab_countries(M)
 by_home = {g: (sum(home[o] == g for o, _ in c), sum(k for o, k in c if home[o] == g)) for g in ("US", "China", "Other")}

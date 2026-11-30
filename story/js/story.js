@@ -120,6 +120,7 @@
   };
   once(".reveal", "is-visible", 0.12);
   once(".draw", "is-drawn", 0.3);
+  once("#frameYou", "is-up", 0.2);  // "What this means for you": title, write-up, figure and cards rise in one by one
 
   // ---------- chip navigator + progress: which part of the arc we're in ----------
   const parts = [...document.querySelectorAll("[data-act]")].filter(el => el.matches("header, section"));
