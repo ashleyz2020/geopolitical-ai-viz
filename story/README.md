@@ -1,6 +1,6 @@
 # Who builds AI models? (story page)
 
-The scrolling data story for our CS 1710 final project. Prototype I, Milestone 8.
+The scrolling data story for our CS 1710 final project (final submission).
 
 ## View it
 
@@ -27,9 +27,6 @@ and switch to dark with `?theme=dark` (the story's iframes pass it). The drafts 
   Helvetica/Arial and still works.
 - Scrollama 3.2.0 (`story/vendor/scrollama.min.js`, MIT license in `story/vendor/scrollama.LICENSE`), the same scroll
   library as Lab 5. It tells the page which text step is on screen so the chart can change with it.
-
-`story_v1_backup/` (repo root) is the earlier, plainer version of this page, kept as a fallback. It uses the same
-data and charts. Delete it before zipping if we don't need it.
 
 ## 3D chip page and model credit
 
