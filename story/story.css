@@ -464,10 +464,22 @@ main { padding-bottom: 1rem; }
 }
 
 /* Frame 3: training data per parameter */
-.data-stat { margin: 2.5rem 0 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .8rem 2rem; align-items: center; max-width: 52rem; }
-.data-stat .text { margin: 0; }
-.data-stat .fig-src { grid-column: 1 / -1; }
-@media (max-width: 640px) { .data-stat { grid-template-columns: 1fr; } }
+.data-stat { margin: 2.5rem 0 0; }
+.dpp-card { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: center; background: var(--card);
+  border: 1px solid var(--card-line); border-left: 3px solid #c9d3ea; border-radius: 14px; padding: 1.4rem 1.6rem; box-shadow: var(--shadow); }
+.dpp-main .stat-cap { max-width: 26rem; }
+.dpp-ex { list-style: none; margin: 0 0 0 1.6rem; padding: .2rem 0 .2rem 1.6rem; border-left: 1px solid var(--card-line); display: grid; gap: 1rem; }
+.dpp-ex li { display: grid; grid-template-columns: 5.2rem 1fr; align-items: center; gap: .8rem; }
+.dpp-ex b { font: 800 2rem/1 var(--f-display); color: #fff; font-variant-numeric: lining-nums; text-align: right; }
+.dpp-ex span { font-size: .92rem; line-height: 1.35; color: var(--ink-2); }
+.dpp-ex em { display: block; font-style: normal; color: var(--ink); font-weight: 600; }
+.data-stat .fig-src { margin-top: .9rem; }
+@media (max-width: 640px) {
+  .dpp-card { grid-template-columns: 1fr; gap: 1.1rem; padding: 1.1rem 1.2rem; }
+  .dpp-ex { margin: 0; padding: 1rem 0 0; border-left: 0; border-top: 1px solid var(--card-line); }
+  .dpp-ex li { grid-template-columns: 4.4rem 1fr; }
+  .dpp-ex b { text-align: left; }
+}
 
 /* Frame 4: space between the lab bubbles and the embedded map */
 #mapFig { margin-top: 3.5rem; }
