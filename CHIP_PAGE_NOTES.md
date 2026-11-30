@@ -2,7 +2,7 @@
 
 `index.html` is the site's front page, a 3D chip (an AMD Ryzen package) that leads into the story. The other pages
 are the story (`story/index.html`), the who-builds dashboard (`prototype-who-builds/`), the country-share page
-(`country-share/`) and the Chip Policy Shock Map (`chip-policy.html`). Each part of the chip is one part of the story:
+(`country-share/`) and the archived Chip Policy Shock Map (`archive/chip-policy/index.html`, no longer linked from this page). Each part of the chip is one part of the story:
 point at it to preview it, click to go there. It opens by double-click like the rest of the site (no server, no
 internet needed; Google Fonts load when online and fall back to Georgia/Helvetica when not).
 
@@ -14,7 +14,7 @@ internet needed; Google Fonts load when online and fall back to Georgia/Helvetic
 | The compute race | the glowing die under the lid | `story/index.html#frame3` (Frame 3) | amber `#f2b84b` (companies) |
 | The field is narrowing | the floor of the window around the die | `story/index.html#frame4` (Frame 2) | white `#e8ecf6` |
 | US vs China | the left and right sides of the white frame | `story/index.html#race` (start of section 3) | blue `#3987e5` (US, left) and salmon `#f0807b` (China, right) |
-| Chip policy | the layered outer edge (glowing strips and lights), and the frame's front and back | `chip-policy.html` | violet `#b6a8ff` (US + China) |
+| (none, archived Nov 2026) | the layered outer edge (glowing strips and lights), and the frame's front and back | not a link; decoration only | stays cyan |
 
 When a section is lit (pointing at its part, or hovering or focusing its menu row), its part takes on the section
 color: the surface shifts toward that color, its glowing circuitry or lights turn that color, its edges get a colored

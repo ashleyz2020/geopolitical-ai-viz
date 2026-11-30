@@ -58,7 +58,7 @@
     `Hong Kong counts as China. So the four shares in a year always add up to 100%. This counts models, not how big or good they are.`;
   document.getElementById("source").innerHTML =
     `Source: ${D.source}. Models published ${D.years[0].year} to ${D.lastDate}. Export-control dates and Nvidia's 5-day stock reactions: ` +
-    `our team's event list and Nvidia prices (see the <a href="../chip-policy.html">Chip Policy Shock Map</a>).`;
+    `our team's event list and Nvidia prices (see the <a href="../archive/chip-policy/index.html">Chip Policy Shock Map</a>).`;
   const t = d3.select("#table");
   t.append("tr").html("<th>Year</th><th>Models</th><th>US</th><th>US + China</th><th>China</th><th>Rest of world</th>");
   t.selectAll("tr.r").data(D.years).join("tr").attr("class", "r").html(d =>

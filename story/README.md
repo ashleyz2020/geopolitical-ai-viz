@@ -10,7 +10,7 @@ the data are all loaded with plain `<script>` tags. Other pages:
 - `prototype-who-builds/index.html` the Who Builds AI Models? dashboard (sector timeline, lab bubbles, concentration curve)
 - `country-share/index.html` country share of notable models per year, full page with a data table
 - `index.html` (repo root) the 3D chip front page, which links into the story
-- `chip-policy.html` Ashley's Chip Policy Shock Map (was Prototype A at the root)
+- `archive/chip-policy/index.html` Ashley's Chip Policy Shock Map (was Prototype A at the root; archived Nov 2026)
 - `story/drafts/drafts.html` the Milestone 8 static mockups of frames 1 and 7 (both are built now; kept for the process book)
 
 ## Dark theme

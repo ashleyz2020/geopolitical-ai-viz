@@ -18,7 +18,7 @@ No build step is needed to view the site. Every library and data file is bundled
 | `index.html` | Front page: 3D chip; each part opens one part of the story |
 | `story/index.html` | The scrolling data story (Frames 1–6 and "What this means for you") |
 | `map.html` | US–China data map with the "Where AI comes from" lab layer and then-vs-now switch |
-| `chip-policy.html` | Chip Policy Shock Map: stock moves around US–China policy events |
+| `archive/chip-policy/index.html` | Chip Policy Shock Map (archived, not linked from the front page): stock moves around US–China policy events |
 | `prototype-who-builds/index.html` | Lab explorer dashboard (sector timeline, lab bubbles, concentration curve) |
 | `country-share/index.html` | Country share of notable models, with data table |
 
@@ -65,7 +65,7 @@ is only needed if the model changes.
 
 ## Page notes
 
-`index.html` is the front page and the hub: a 3D chip where each part opens one part of the project (see `CHIP_PAGE_NOTES.md`). The parts are, in story order: Who builds AI (story frame 1), The field is narrowing (frame 2), The compute race (frame 3), US vs China (section 3) and Chip policy (`chip-policy.html`). The "Start the story" button opens `story/index.html`.
+`index.html` is the front page and the hub: a 3D chip where each part opens one part of the project (see `CHIP_PAGE_NOTES.md`). The parts are, in story order: Who builds AI (story frame 1), The field is narrowing (frame 2), The compute race (frame 3), and US vs China (section 3). The Chip policy part was archived in Nov 2026; the chip's outer edge is now decoration only. The "Start the story" button opens `story/index.html`.
 
 **US–China data map (`map.html`).** The second button on the front page opens a world map where the United States and China glow on hover. Clicking one (or opening `map.html#us` / `map.html#cn`) shows its key numbers and an index of every page and section on the site with data about that country: story frames 4–6, `country-share/`, the chip-policy dashboard and the who-builds lab explorer. Counts are computed in the browser from `data/dashboard_data.js` and `prototype-who-builds/data/who_builds.js`. The index text and links are in `buildCountry()` in `map.html`; the anchors it links to are `story/index.html#frameLabs`, `#frame5`, `#frame7`, `chip-policy.html#events`, `#reactions`, `#explorer`, `#correlation`, `#brush` and `prototype-who-builds/index.html#timelinePanel`, `#labs`, `#concentration`. Clicking a country zooms the map to it (the "← World view" button, Esc, or clicking the ocean zooms back out). Other countries in the data are not highlighted but light up on hover and can be clicked too (`map.html#united-kingdom`, `#taiwan`, ...); their model and lab counts come from `data/country_index.js`, built by `python scripts/build_country_index.py` (rerun it after updating the Epoch CSV). There, a model counts for every country one of its developers is based in. Map shapes are bundled (`data/world_110m.js`, `vendor/topojson-client.min.js`), so it works offline.
 
@@ -73,7 +73,7 @@ is only needed if the model changes.
 
 ---
 
-# Chip Policy Shock Map (`chip-policy.html`)
+# Chip Policy Shock Map (archived: `archive/chip-policy/index.html`)
 
 An interactive 3D dashboard of how AI-chip stocks — **Nvidia (NVDA), TSMC (TSM), Alphabet/Google (GOOGL) and AMD** — move around US–China policy events (export controls, tariffs, diplomacy, Chinese countermeasures) and company milestones, 2018–present. CS 1710 project.
 
@@ -86,7 +86,7 @@ Color = company, marker shape = event category. A side panel reports Pearson r f
 
 ## View it
 
-- **Locally:** open `chip-policy.html` in a browser (or start from `index.html`). It works offline because Plotly and the data are bundled.
+- **Locally:** open `archive/chip-policy/index.html` in a browser (or start from `index.html`). It works offline because Plotly and the data are bundled.
 - **GitHub Pages:** go to *Settings → Pages*, choose *Deploy from branch*, and select `main` / `(root)`.
 
 ## Features
@@ -102,7 +102,7 @@ Color = company, marker shape = event category. A side panel reports Pearson r f
 
 ```
 index.html                         front page (3D chip)
-chip-policy.html                   chip-policy dashboard (single page)
+archive/chip-policy/index.html     chip-policy dashboard (archived)
 vendor/plotly.min.js               Plotly 2.35.2 (bundled for offline use)
 data/us_china_ai_chip_events.xlsx  event timeline: Date | Event Name | Category | Description | Source | Related Companies
 data/events.csv                    same events, machine-readable (ISO dates)

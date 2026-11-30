@@ -44,7 +44,7 @@
   var signed = function (x) { var r = Math.round(x * 100); return (r > 0 ? '+' : r < 0 ? '−' : '') + Math.abs(r) + '%'; };
   var evRange = fmtDate(EVENTS[0].date) + ' to ' + fmtDate(EVENTS[EVENTS.length - 1].date);
 
-  // Five sections. Numbers in "take" are the story's own (checked by scripts/check_story_numbers.py);
+  // Four sections (the Chip policy section and its Shock Map were archived to archive/chip-policy/ in Nov 2026). Numbers in "take" are the story's own (checked by scripts/check_story_numbers.py);
   // the US/China shares and the event count are computed from the data file above.
   var SECTIONS = {
     who: { n: 1, name: 'Who builds AI', where: 'Story · frame 1', href: 'story/index.html#frame1', color: '#3b8a12', text: '#8fd16a',
@@ -56,17 +56,13 @@
     race: { n: 4, name: 'US vs China', where: 'Story · section 3', href: 'story/index.html#race', color: '#3987e5', text: '#7fb3f5',
       take: '<span class="c-china">China\'s</span> share of notable models rose from <b>' + pct(CN_OLD.p) + '</b> in 2012 to 2016 to <b>' +
         pct(CN.p) + '</b> in 2024 to 2026. The <span class="c-us">US</span> share was <b>' + pct(US.p) + '</b>.' },
-    policy: { n: 5, name: 'Chip policy', where: 'Shock map', href: 'chip-policy.html', color: '#b6a8ff', text: '#c9beff',
-      take: '<b>' + EVENTS.length + '</b> US export-control events since ' + EVENTS[0].date.slice(0, 4) + '. In the 5 trading days after each, Nvidia\'s stock moved from <b>' +
-        signed(Math.min.apply(null, moves)) + '</b> to <b>' + signed(Math.max.apply(null, moves)) + '</b>.' },
   };
-  var ORDER = ['who', 'narrow', 'compute', 'race', 'policy'];   // story order: frame 1, 2, 3, then section 3
+  var ORDER = ['who', 'narrow', 'compute', 'race'];   // story order: frame 1, 2, 3, then section 3
   // one-line takeaways for the section menu and the label on the chip (same numbers as "take")
   SECTIONS.who.short = 'Models from universities alone fell from 46% to 2% of notable models.';
   SECTIONS.compute.short = 'The costliest training run went from about $2 million to $388 million.';
   SECTIONS.narrow.short = '119 labs released a notable model in 2023. Only 43 did in 2025.';
   SECTIONS.race.short = 'Notable models in 2024 to 2026: US ' + pct(US.p) + ', China ' + pct(CN.p) + '.';
-  SECTIONS.policy.short = EVENTS.length + ' US export-control events since ' + EVENTS[0].date.slice(0, 4) + ', and how Nvidia\'s stock moved after each.';
 
   // The six hover regions, by part of the model (part names come from scripts/chip/build_amd_model.mjs).
   // Model units: the package is 3.53 wide (x) and 2.14 deep (z); +z faces the camera; the lid's top is at y = 1.09.
@@ -78,8 +74,8 @@
     { sec: 'narrow', parts: ['floor', 'frame_wall'], pin: [-0.92, 0.35, 0.6] },          // the window's floor around the die
     { sec: 'race', parts: [], pin: [-1.45, 0.385, -0.72], color: '#3987e5', level: US.p },  // left side of the frame: US
     { sec: 'race', parts: [], pin: [1.45, 0.385, -0.72], color: '#f0807b', level: CN.p },   // right side of the frame: China
-    { sec: 'policy', parts: ['layer_top', 'layer_mid', 'layer_base', 'strip_top', 'strip_low', 'edge_lights'],
-      pin: [1.05, 0.1, 1.08] },                                                              // the layered outer edge, and the frame's front and back
+    { sec: null, parts: ['layer_top', 'layer_mid', 'layer_base', 'strip_top', 'strip_low', 'edge_lights'],
+      pin: [1.05, 0.1, 1.08] },                                                              // the layered outer edge, and the frame's front and back: decoration only, not a section
   ];
   // the color each part lights up in when its section is hovered, focused or toured
   ['#8fd16a', '#f2b84b', '#e8ecf6', '#3987e5', '#f0807b', '#b6a8ff'].forEach(function (c, i) { REGIONS[i].lit = c; });
@@ -593,6 +589,7 @@
     var i = regionAt(e.clientX, e.clientY);
     if (i < 0) { if (e.pointerType === 'touch') setHover(null); return; }
     var sec = REGIONS[i].sec;
+    if (!sec) { if (e.pointerType === 'touch') setHover(null); return; }   // the outer edge isn't a link
     if (e.pointerType === 'touch' && touchPick !== sec) {   // first tap previews, second tap opens
       touchPick = sec; setHover(sec, 'touch', i); return;
     }

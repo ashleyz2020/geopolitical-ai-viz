@@ -311,7 +311,7 @@ function buildCountry(key) {
   const acts = isUS ? usActions : cnActions;
   const cats = byCat(acts).map(([c, n]) => `${n} ${c.replace(/^US /, "").toLowerCase()}`).join(", ");
   const span = `${yearOf(acts[0].date)}–${yearOf(acts[acts.length - 1].date)}`;
-  const C = "chip-policy.html", W = "prototype-who-builds/index.html", S = "story/index.html";
+  const C = "archive/chip-policy/index.html", W = "prototype-who-builds/index.html", S = "story/index.html";
   const P1 = "Chip Policy Shock Map", P2 = "Who builds: lab explorer", PS = "The story", PC = "Country share";
   const who = isUS ? "US" : "Chinese";
   const storyItems = [
@@ -389,7 +389,7 @@ function buildOther(id) {
   const tsm = isTW ? EVENTS.filter((e) => e.companies.split(" ").includes("TSM")) : [];
   if (isTW) events = EVENTS.filter((e) => re.test(e.event + " " + e.description) || /TSMC/.test(e.event + " " + e.description));
   const labs = c.labs.map(([l, n]) => `${short(l)} (${n})`);
-  const C = "chip-policy.html", W = "prototype-who-builds/index.html", S = "story/index.html";
+  const C = "archive/chip-policy/index.html", W = "prototype-who-builds/index.html", S = "story/index.html";
 
   const index = [
     { pg: "The story", sec: "Frame 5 · China's share", href: S + "#frame5",
