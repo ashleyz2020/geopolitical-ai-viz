@@ -14,7 +14,7 @@ internet needed; Google Fonts load when online and fall back to Georgia/Helvetic
 | The compute race | the glowing die under the lid | `story/index.html#frame3` (Frame 3) | amber `#f2b84b` (companies) |
 | The field is narrowing | the floor of the window around the die | `story/index.html#frame4` (Frame 2) | white `#e8ecf6` |
 | US vs China | the left and right sides of the white frame | `story/index.html#race` (start of section 3) | blue `#3987e5` (US, left) and salmon `#f0807b` (China, right) |
-| (none, archived Nov 2026) | the layered outer edge (glowing strips and lights), and the frame's front and back | not a link; decoration only | stays cyan |
+| Put it together | the layered outer edge (glowing strips and lights), and the frame's front and back | `story/index.html#message` (section 4) | violet `#b6a8ff` |
 
 When a section is lit (pointing at its part, or hovering or focusing its menu row), its part takes on the section
 color: the surface shifts toward that color, its glowing circuitry or lights turn that color, its edges get a colored
