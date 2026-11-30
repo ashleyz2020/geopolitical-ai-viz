@@ -31,7 +31,7 @@ All bundled locally (no CDN needed):
 | D3 | 7.9.0 | Story charts, lab explorer, map | `prototype-who-builds/d3.v7.min.js` |
 | three.js | 0.170.0 | 3D chip on the front page | `vendor/three/three.chip.min.js` (custom bundle) |
 | Plotly.js | 2.35.2 | Chip Policy Shock Map | `vendor/plotly.min.js` |
-| Scrollama | bundled | Scroll-driven steps in the story | `story/vendor/scrollama.min.js` |
+| Scrollama | 3.2.0 | Scroll-driven steps in the story | `story/vendor/scrollama.min.js` |
 | topojson-client | 3.1.0 | Map shapes | `vendor/topojson-client.min.js` |
 
 Fonts (Fraunces, Source Sans 3) load from Google Fonts; without internet the pages fall back to system fonts.
