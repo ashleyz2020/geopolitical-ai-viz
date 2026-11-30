@@ -2,8 +2,6 @@
 
 Needs Playwright:  pip install playwright && python -m playwright install chromium
 Run from anywhere:  python scripts/render_screenshots.py
-
-Also renders story/drafts/drafts.html into the two draft PNGs used by the story page.
 """
 import pathlib
 import sys
@@ -60,16 +58,6 @@ def main():
         # keep iframes in the same process so full-page captures include them
         b = p.chromium.launch(args=["--disable-features=IsolateOrigins,site-per-process", "--disable-site-isolation-trials"])
 
-        # design drafts -> story/img
-        pg = open_page(b, "story/drafts/drafts.html", 900, 1000)
-        pg.locator("#frame1").screenshot(path=str(REPO / "story/img/draft_frame1_hook.png"))
-        pg.locator("#frame7").screenshot(path=str(REPO / "story/img/draft_frame7_bubbles.png"))
-        pg.close()
-        pg = open_page(b, "story/drafts/drafts.html?theme=dark", 900, 1000)
-        pg.locator("#frame1").screenshot(path=str(REPO / "story/img/draft_frame1_hook_dark.png"))
-        pg.locator("#frame7").screenshot(path=str(REPO / "story/img/draft_frame7_bubbles_dark.png"))
-        pg.close()
-
         # country share chart, plain and with the year tooltip and an event tooltip
         pg = open_page(b, "country-share/index.html", 1100, 1000)
         pg.screenshot(path=str(SHOTS / "country_share.png"), full_page=True)
@@ -112,7 +100,7 @@ def main():
         pg.evaluate("window.scrollTo(0, 0)")
         scroll_through(pg)
         pg.screenshot(path=str(SHOTS / "story_top.png"))
-        for f in ("frame1", "frame2", "frame3", "frame6", "frame7", "frame8"):
+        for f in ("frame1", "frame4", "frame3", "frameLabs", "frame5", "frame7", "frameYou"):
             pg.locator(f"#{f}").screenshot(path=str(SHOTS / f"story_{f}.png"))
         pg.locator("#frame4").scroll_into_view_if_needed()
         pg.click("#frame4 .seg button[data-range='2025-2025']")
