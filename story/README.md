@@ -11,14 +11,12 @@ the data are all loaded with plain `<script>` tags. Other pages:
 - `country-share/index.html` country share of notable models per year, full page with a data table
 - `index.html` (repo root) the 3D chip front page, which links into the story
 - `archive/chip-policy/index.html` Ashley's Chip Policy Shock Map (was Prototype A at the root; archived Nov 2026)
-- `story/drafts/drafts.html` the Milestone 8 static mockups of frames 1 and 7 (both are built now; kept for the process book)
 
 ## Dark theme
 
 The story page is dark navy from top to bottom (`<html data-theme="dark">`). The shared chart colors and their dark
 versions live in `country-share/country_share_chart.css`. The dashboard and the country page stay light on their own,
-and switch to dark with `?theme=dark` (the story's iframes pass it). The drafts page does the same, and
-`render_screenshots.py` saves both a light and a dark copy of each draft.
+and switch to dark with `?theme=dark` (the story's iframes pass it).
 
 ## Libraries
 
@@ -70,8 +68,7 @@ story/data/frontier.js           generated frame 3 data (models with a recorded 
 story/js/policy_strip.js         frame 6: Ashley's chip policy strip chart, one dot per event by Nvidia's 5-day move
 story/data/policy_events.js      generated frame 6 data (events + 5-day reactions)
 story/js/hero_dots.js            opening chart: all 931 models as dots, changed by the hero's scroll steps
-story/drafts/drafts.html         Milestone 8 design drafts for frames 1 and 7 (no longer used by the story)
-story/img/                       PNGs of those drafts (kept, not used by the story)
+story/img/                       PNGs of the Milestone 8 design drafts for frames 1 and 7 (not used by the story)
 country-share/country_share_chart.js   country share chart (used by the story and the full page)
 country-share/country_share_chart.css  its styles, plus the shared color variables
 country-share/data/country_share.js    generated data

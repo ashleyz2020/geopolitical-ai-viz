@@ -174,6 +174,20 @@ circle.other-c{stroke-width:1}
 .stat{padding:10px 10px 9px;border-radius:10px;border:1px solid var(--line);background:rgba(4,8,20,.4)}
 .stat .v{font:700 22px/1.1 var(--f-display);color:#fff}
 .stat .l{font-size:11.5px;line-height:1.3;color:var(--ink-2);margin-top:3px}
+.msdrop{margin:18px 0 4px}
+.msdrop summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;
+  font:700 11.5px/1 var(--f-body);letter-spacing:.24em;text-transform:uppercase;color:var(--ink-2);transition:border-color .2s,color .2s}
+.msdrop summary::-webkit-details-marker{display:none}
+.msdrop summary::after{content:"▾";margin-left:auto;font-size:14px;letter-spacing:0;transition:transform .2s}
+.msdrop[open] summary::after{transform:rotate(180deg)}
+.msdrop summary:hover,.msdrop summary:focus-visible{border-color:var(--ms);color:#fff}
+.msdrop .cnt{letter-spacing:.04em;text-transform:none;font-weight:600;color:var(--ms)}
+.msdrop .mslist{margin-top:8px}
+/* side by side: the panel is never taller than the map (it scrolls inside), and is centred on it when shorter */
+@media (min-width:1081px){
+  body:not(.embed) .layout{align-items:center}
+  body:not(.embed) .panel{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line-hi) transparent}
+}
 .panel h3{margin:18px 0 8px;font:700 11.5px/1 var(--f-body);letter-spacing:.24em;text-transform:uppercase;color:var(--ink-3)}
 .idx{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .idx a{display:block;padding:11px 13px;border-radius:11px;border:1px solid var(--line);background:rgba(4,8,20,.35);color:inherit;text-decoration:none;transition:border-color .25s,background .25s,transform .3s var(--ease)}
@@ -427,6 +441,14 @@ const ISO = { "840": "us", "156": "cn" };
 
 /* ---------- side panel ---------- */
 const panel = document.getElementById("panel");
+// side by side, the panel's max height follows the map box's height
+const capPanel = () => {
+  const side = !EMBED && matchMedia("(min-width:1081px)").matches;
+  panel.style.maxHeight = side ? document.querySelector(".mapbox").getBoundingClientRect().height + "px" : "";
+};
+new ResizeObserver(capPanel).observe(document.querySelector(".mapbox"));
+addEventListener("resize", capPanel);
+new MutationObserver(() => { panel.scrollTop = 0; }).observe(panel, { childList: true }); // new content starts at the top
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 function renderIntro() {
@@ -476,6 +498,7 @@ function topCities(k, n) {
   return [...by].filter((d) => d[1]).sort((a, b) => b[1] - a[1]).slice(0, n);
 }
 let lastPlace = null;
+let msOpen = false; // milestone list in the layer panel starts collapsed; remembered across redraws
 // while a lab panel is open, dim the years it has no models in, with a tooltip saying so (still clickable)
 function updatePeriodHints() {
   const labs = lastPlace ? (Array.isArray(lastPlace) ? lastPlace : [lastPlace]) : [];
@@ -509,12 +532,15 @@ function renderLayerIntro() {
     <h3>Then vs. now</h3>
     <div class="tvn">${["then", "now"].map((k) => `<button type="button" data-p="${k}" aria-pressed="${period === k}"><b>${PERIODS[k].label}: top cities</b><ol>${topCities(k, 4).map(([c, n]) => `<li>${esc(c)} <span style="opacity:.7">(${n})</span></li>`).join("")}</ol></button>`).join("")}</div>
     <p class="src" style="margin:0 0 4px">Click one, or use the switch at the top right of the map. Numbers are models credited to each city's placed labs; a model built by two labs counts for both.</p>
-    <h3>Milestone models</h3>
+    <details class="msdrop" id="msDrop"${msOpen ? " open" : ""}>
+    <summary>Milestone models <span class="cnt">${LM.milestones.filter((m) => inPeriod(m.year)).length}${period === "all" ? "" : " in " + PERIODS[period].label}</span></summary>
     <ul class="mslist">${LM.milestones.map((m, i) => m.placed.length
       ? `<li${inPeriod(m.year) ? "" : ' style="opacity:.4"'}><button data-ms="${i}"><time>${m.year}</time><span><b>${esc(m.label)}</b> · ${esc(m.placed.join(", "))}</span><small>Fly there →</small></button></li>`
       : `<li><div class="off"><time>${m.year}</time><span><b>${esc(m.label)}</b> · ${esc(m.labs.join(", "))}</span><small>no location yet</small></div></li>`).join("")}</ul>
+    </details>
     <p class="note">Our data (Epoch AI) only records each lab's country, so each city comes from our own sheet, with a source for every lab. Labs without a sourced location yet (mostly smaller ones, such as xAI, Moonshot, the Allen Institute and Salesforce) are not on the map yet, so the counts are a lower bound.</p>
   </div>`;
+  document.getElementById("msDrop").addEventListener("toggle", (e) => { msOpen = e.target.open; });
   panel.querySelectorAll(".tvn button").forEach((b) => b.addEventListener("click", () => setPeriod(period === b.dataset.p ? "all" : b.dataset.p)));
   panel.querySelectorAll("button[data-ms]").forEach((b) => b.addEventListener("click", () => {
     const m = LM.milestones[+b.dataset.ms];
