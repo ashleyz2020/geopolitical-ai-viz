@@ -1,33 +1,33 @@
 lab,country,models,milestones,city,region,lat,lon,source,note
-Google,United States of America,129,BERT; Word2Vec,,,,,,
-OpenAI,United States of America,79,o1; GPT-4; GPT-3.5; DALL·E; GPT-3; GPT-2,,,,,,
-Microsoft,United States of America,46,ResNet,,,,,,
-DeepMind,United Kingdom,44,AlphaFold 2; AlphaGo; DQN,,,,,,
-Meta AI,United States of America,43,LLaMA,,,,,,
-Google Brain,United States of America,32,Transformer,,,,,,
-Google Research,United States of America,29,Transformer,,,,,,
+Google,United States of America,129,BERT; Word2Vec,Mountain View,California,37.422,-122.084,https://about.google/company-info/locations/,"Source: Google locations page, Googleplex, 1600 Amphitheatre Pkwy. Lat/lon = Googleplex (approx.)"
+OpenAI,United States of America,79,o1; GPT-4; GPT-3.5; DALL·E; GPT-3; GPT-2,San Francisco,California,37.77,-122.42,https://builtin.com/company/openai,"Source: Built In, OpenAI company profile (HQ San Francisco). Lat/lon = city centre; sources disagree on the street address"
+Microsoft,United States of America,46,ResNet,Redmond,Washington,47.640,-122.130,https://www.microsoft.com/en-us/about/office-locations,"Source: Microsoft office locations, One Microsoft Way. Lat/lon = Redmond campus (approx.)"
+DeepMind,United Kingdom,44,AlphaFold 2; AlphaGo; DQN,London,England,51.533,-0.126,https://blog.google/company-news/inside-google/around-the-globe/google-europe/united-kingdom/platform-37-the-ai-exchange/,"Source: Google blog, Platform 37 (King's Cross HQ). Lat/lon = King's Cross (approx.)"
+Meta AI,United States of America,43,LLaMA,Menlo Park,California,37.485,-122.148,https://www.menlopark.gov/Government/Departments/Community-Development/Projects/Completed-projects/Meta-Campus,"Source: City of Menlo Park, Meta Campus, 1 Hacker Way. Lat/lon = Meta East Campus (approx.)"
+Google Brain,United States of America,32,Transformer,Mountain View,California,37.422,-122.084,https://about.google/company-info/locations/,"Source: Google locations page, Googleplex, 1600 Amphitheatre Pkwy. Lat/lon = Googleplex (approx.)"
+Google Research,United States of America,29,Transformer,Mountain View,California,37.422,-122.084,https://about.google/company-info/locations/,"Source: Google locations page, Googleplex, 1600 Amphitheatre Pkwy. Lat/lon = Googleplex (approx.)"
 University of Toronto,Canada,16,AlexNet,Toronto,Ontario,43.65,-79.38,Lab name in Epoch AI's Notable AI Models data,lat/lon = city centre
-DeepSeek,China,10,DeepSeek-R1,,,,,,
+DeepSeek,China,10,DeepSeek-R1,Hangzhou,Zhejiang,30.29,120.16,https://www.cbinsights.com/company/deepseek,"Source: CB Insights, DeepSeek (169 North Huancheng Rd, Gongshu, Hangzhou). Lat/lon = Gongshu District (approx.)"
 University of Montreal / Université de Montréal,Canada,7,GANs,Montreal,Quebec,45.5,-73.57,Lab name in Epoch AI's Notable AI Models data,lat/lon = city centre
 Heidelberg University,Germany,4,Stable Diff.,Heidelberg,Baden-Württemberg,49.4,8.67,Lab name in Epoch AI's Notable AI Models data,lat/lon = city centre
 Runway,United States of America,4,Stable Diff.,,,,,,
 Ludwig Maximilian University of Munich,Germany,1,Stable Diff.,Munich,Bavaria,48.14,11.58,Lab name in Epoch AI's Notable AI Models data,lat/lon = city centre
-Meta,United States of America,48,,,,,,,
-Alibaba,China,37,,,,,,,
-Nvidia,United States of America,32,,,,,,,
-Stanford University,United States of America,27,,,,,,,
-Tsinghua University,China,26,,,,,,,
-Carnegie Mellon University (CMU),United States of America,25,,,,,,,
-Anthropic,United States of America,22,,,,,,,
+Meta,United States of America,48,,Menlo Park,California,37.485,-122.148,https://www.menlopark.gov/Government/Departments/Community-Development/Projects/Completed-projects/Meta-Campus,"Source: City of Menlo Park, Meta Campus, 1 Hacker Way. Lat/lon = Meta East Campus (approx.)"
+Alibaba,China,37,,Hangzhou,Zhejiang,30.279,120.026,https://govt.chinadaily.com.cn/s/202405/14/WS665827aa498ed2d7b7eaedaf/alibabas-global-headquarters-opens.html,"Source: China Daily, Alibaba global HQ opens in Yuhang, Hangzhou. Lat/lon = Xixi campus, Yuhang (approx.)"
+Nvidia,United States of America,32,,Santa Clara,California,37.371,-121.964,https://www.nvidia.com/en-us/contact/,"Source: NVIDIA contact page, 2788 San Tomas Expressway. Lat/lon = headquarters (approx.)"
+Stanford University,United States of America,27,,Stanford,California,37.427,-122.170,https://hcp.stanford.edu/setting.html,"Source: Stanford, physical setting of the main campus. Lat/lon = main campus (approx.)"
+Tsinghua University,China,26,,Beijing,Beijing,40.000,116.327,https://www.tsinghua.edu.cn/en/Visitor/Visitor_Information/The_Basics.htm,"Source: Tsinghua University, The Basics (Haidian District, Beijing). Lat/lon = campus (approx.)"
+Carnegie Mellon University (CMU),United States of America,25,,Pittsburgh,Pennsylvania,40.443,-79.943,https://www.cmu.edu/directory-contact,"Source: CMU directory, 5000 Forbes Avenue. Lat/lon = campus (approx.)"
+Anthropic,United States of America,22,,San Francisco,California,37.789,-122.396,https://www.bisnow.com/news/san-francisco/office/anthropic-cements-240k-sf-lease-howard-street-133989,"Source: Bisnow, Anthropic lease on Howard Street, SoMa. Lat/lon = Howard St, SoMa (approx.)"
 University of California (UC) Berkeley,United States of America,21,,Berkeley,California,37.87,-122.27,Lab name in Epoch AI's Notable AI Models data,lat/lon = city centre
-University of Washington,United States of America,20,,,,,,,
-Massachusetts Institute of Technology (MIT),United States of America,15,,,,,,,
+University of Washington,United States of America,20,,Seattle,Washington,47.655,-122.308,https://grad.uw.edu/prospective-students/after-you-apply/explore-seattle/uw-seattle-campus/,"Source: UW Graduate School, Seattle campus. Lat/lon = campus (approx.)"
+Massachusetts Institute of Technology (MIT),United States of America,15,,Cambridge,Massachusetts,42.359,-71.093,https://www.mit.edu/visit/,"Source: MIT visitor page, 77 Massachusetts Avenue. Lat/lon = campus (approx.)"
 New York University (NYU),United States of America,15,,New York,New York,40.71,-74.01,Lab name in Epoch AI's Notable AI Models data,lat/lon = city centre
 Allen Institute for AI,United States of America,14,,,,,,,
-Baidu,China,13,,,,,,,
+Baidu,China,13,,Beijing,Beijing,40.050,116.300,https://www.sec.gov/Archives/edgar/data/1329099/000119312523076192/d362351d20f.htm,"Source: Baidu Form 20-F (FY2022), Baidu Campus, Shangdi, Haidian. Lat/lon = Shangdi (approx.)"
 Salesforce,United States of America,12,,,,,,,
-Z.ai (Zhipu AI),China,12,,,,,,,
-ByteDance,China,11,,,,,,,
+Z.ai (Zhipu AI),China,12,,Beijing,Beijing,39.985,116.330,https://www.cbinsights.com/company/zhipuai,"Source: CB Insights, Zhipu AI (HQ Beijing, Haidian). Lat/lon = Zhongguancun, Haidian (approx.)"
+ByteDance,China,11,,Beijing,Beijing,39.978,116.335,https://www.cbinsights.com/company/bytedance,"Source: CB Insights, ByteDance (48 Zhichun Road, Haidian). Lat/lon = Zhichun Road (approx.)"
 Chinese University of Hong Kong (CUHK),Hong Kong,10,,Hong Kong,Hong Kong,22.32,114.17,Lab name in Epoch AI's Notable AI Models data,lat/lon = city centre
 Columbia University,United States of America,9,,,,,,,
 xAI,United States of America,9,,,,,,,
