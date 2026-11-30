@@ -110,6 +110,27 @@ ACC = {r["Model"]: r["Model accessibility"] for r in csv.DictReader(open(CSV_PAT
 openw = [m for m in b if ACC.get(m["name"], "").startswith("Open weights")]
 check("For you: open-weight models 2024-2026, and how many Chinese",
       (len(openw), len(b), n(openw, country="China")), (112, 289, 59))
+# Frame 3: training data per parameter, language models with recorded dataset size and parameters
+def _pos(v):
+    try:
+        v = float(v)
+        return v if v > 0 else None
+    except ValueError:
+        return None
+RAW = list(csv.DictReader(open(CSV_PATH, encoding="utf-8")))
+def dpp(lo, hi):
+    out = []
+    for r in RAW:
+        y, p, d = r["Publication date"][:4], _pos(r["Parameters"]), _pos(r["Training dataset size (total)"])
+        if y.isdigit() and lo <= int(y) <= hi and p and d and "Language" in r["Domain"]:
+            out.append(d / p)
+    return out
+lo_, hi_ = dpp(2017, 2019), dpp(2024, 2026)
+check("Frame 3: data per parameter, 2017-19 vs 2024-26 (n, median)",
+      (len(lo_), round(statistics.median(lo_), 1), len(hi_), round(statistics.median(hi_))), (62, 0.6, 58, 41))
+ex = {r["Model"]: _pos(r["Training dataset size (total)"]) / _pos(r["Parameters"]) for r in RAW
+      if r["Model"] in ("GPT-3 175B (davinci)", "Llama 3-70B")}
+check("Frame 3: GPT-3 and Llama 3-70B data per parameter", (round(ex["GPT-3 175B (davinci)"]), round(ex["Llama 3-70B"])), (1, 214))
 check("Frame 4 chart: labs and lab credits 2024-2026", (len(c), sum(k for _, k in c)), (89, 345))
 home = lab_countries(M)
 by_home = {g: (sum(home[o] == g for o, _ in c), sum(k for o, k in c if home[o] == g)) for g in ("US", "China", "Other")}

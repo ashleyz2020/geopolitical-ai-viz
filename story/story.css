@@ -462,3 +462,9 @@ main { padding-bottom: 1rem; }
   .you-bob, .you-shadow, .you-tok, .you-up, .you-cards li::before { animation: none !important; }
   .js #frameYou .you-up { opacity: 1 !important; transform: none !important; }
 }
+
+/* Frame 3: training data per parameter */
+.data-stat { margin: 2.5rem 0 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .8rem 2rem; align-items: center; max-width: 52rem; }
+.data-stat .text { margin: 0; }
+.data-stat .fig-src { grid-column: 1 / -1; }
+@media (max-width: 640px) { .data-stat { grid-template-columns: 1fr; } }
