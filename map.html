@@ -191,6 +191,16 @@ circle.other-c{stroke-width:1}
 .swap{animation:fadeUp .45s var(--ease)}
 .foot{margin-top:18px;color:var(--ink-3);font-size:12px}
 
+/* embedded in the story (?embed=1): just the map with the lab layer; lab details appear below it when clicked */
+body.embed{background:transparent;min-height:0}
+body.embed .bg,body.embed .back,body.embed header,body.embed .foot,body.embed #layerBtn,body.embed .legend.countries{display:none}
+body.embed .wrap{padding:0;max-width:none}
+body.embed .layout{grid-template-columns:1fr;gap:12px;animation:none}
+body.embed .panel{display:none;min-height:0}
+body.embed .panel.has-lab{display:block}
+.legend.labs{display:none}
+body.embed .legend.labs{display:flex}
+.legend.labs .st{color:var(--ms)}
 @media (max-width:1080px){.layout{grid-template-columns:1fr}}
 @media (max-width:640px){
   .wrap{padding:28px 16px}
@@ -223,11 +233,18 @@ circle.other-c{stroke-width:1}
       </div>
       <p class="ehint" id="ehint">Scroll or pinch to zoom · drag to move around · click a circle</p>
       <svg id="map" role="group" aria-label="World map. The United States and China are highlighted and can be selected. Other countries in the data can be clicked too."></svg>
-      <div class="legend">
+      <div class="legend countries">
         <span><i style="background:var(--us)"></i>United States</span>
         <span><i style="background:var(--cn)"></i>China</span>
         <span><i style="background:#33508f"></i>Other countries in our data (hover or click)</span>
         <span><i style="background:var(--land)"></i>No data</span>
+      </div>
+      <div class="legend labs">
+        <span><i style="background:var(--us)"></i>US lab</span>
+        <span><i style="background:var(--cn)"></i>Chinese lab</span>
+        <span><i style="background:#8f86d8"></i>Lab elsewhere</span>
+        <span><span class="st">★</span> Milestone model</span>
+        <span>Circle size = notable models in the years shown</span>
       </div>
     </div>
     <aside class="box panel" id="panel" aria-live="polite"></aside>
@@ -245,6 +262,12 @@ circle.other-c{stroke-width:1}
 <script src="data/country_index.js"></script>
 <script src="data/lab_map.js"></script>
 <script>
+const EMBED = new URLSearchParams(location.search).get("embed") === "1";
+if (EMBED) {
+  document.body.classList.add("embed");
+  const base = document.createElement("base"); base.target = "_top"; document.head.appendChild(base); // links leave the iframe
+}
+const setHash = (h) => { if (!EMBED) history.replaceState(null, "", h); };
 /* ------------------------------------------------------------
    All counts are computed from the project's data files, so they
    stay correct when the data is rebuilt.
@@ -471,6 +494,7 @@ const layerBtn = document.getElementById("layerBtn");
 
 function renderLayerIntro() {
   picked = new Set();
+  panel.classList.remove("has-lab");
   const [usP, usT] = LM.coverage.US, [cnP, cnT] = LM.coverage.China;
   const placedMs = LM.milestones.filter((m) => m.placed.length).length;
   panel.innerHTML = `<div class="swap">
@@ -504,6 +528,7 @@ function renderPlace(x) {
   const items = Array.isArray(x) ? x : [x];
   lastPlace = x;
   updatePeriodHints();
+  panel.classList.add("has-lab");
   picked = new Set(items.map((p) => p.lab));
   d3.selectAll(".bub").classed("on", (c) => c.items.some((q) => picked.has(q.p.lab)));
   if (items.length > 1) {
@@ -545,17 +570,17 @@ function renderPlace(x) {
   }
   panel.querySelectorAll(".plink").forEach((b) => b.addEventListener("click", () => setPeriod(b.dataset.p)));
   document.getElementById("closeP").addEventListener("click", () => { picked = new Set(); d3.selectAll(".bub").classed("on", false); lastPlace = null; updatePeriodHints(); renderLayerIntro(); });
-  if (matchMedia("(max-width:1080px)").matches) panel.scrollIntoView({ behavior: "smooth", block: "start" });
+  if (!EMBED && matchMedia("(max-width:1080px)").matches) panel.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 function setLayer(on, fromHash) {
   layerOn = on;
   layerBtn.setAttribute("aria-pressed", on);
   mapbox.classList.toggle("exploring", on);
-  svg.style("touch-action", on ? "none" : null); // while exploring, pinch and drag move the map instead of the page
+  svg.style("touch-action", on && !EMBED ? "none" : null); // while exploring, pinch and drag move the map instead of the page
   if (view) drawBubbles(d3.zoomTransform(svg.node()));
   if (!current) on ? renderLayerIntro() : renderIntro();
-  if (!fromHash && !current) history.replaceState(null, "", on ? whereHash() : location.pathname + location.search);
+  if (!fromHash && !current) setHash(on ? whereHash() : location.pathname + location.search);
 }
 layerBtn.addEventListener("click", () => setLayer(!layerOn));
 
@@ -563,7 +588,7 @@ const whereHash = () => "#where" + (period === "all" ? "" : "-" + period);
 function setPeriod(k, fromHash) {
   period = PERIODS[k] ? k : "all";
   k = period;
-  if (!fromHash && !current && layerOn) history.replaceState(null, "", whereHash());
+  if (!fromHash && !current && layerOn) setHash(whereHash());
   document.querySelectorAll("#period button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.p === k));
   if (view) drawBubbles(d3.zoomTransform(svg.node()), true);
   if (lastPlace) renderPlace(lastPlace); // a lab panel is open: redo it for the new years, even inside a country view
@@ -626,7 +651,7 @@ function drawBubbles(t, animate) {
   if (!layerOn) { g.selectAll("*").remove(); return; }
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) animate = false;
   const data = clusterAt(t);
-  const sel = g.selectAll("g.bub").data(data, (c) => c.key).join((enter) => {
+  const sel = g.selectAll("g.bub:not(.gone)").data(data, (c) => c.key).join((enter) => {
     const b = enter.append("g").attr("class", "bub").attr("tabindex", 0).attr("role", "button");
     b.append("circle").attr("class", "b").attr("r", animate ? 0 : null);
     b.append("text").attr("class", "n");
@@ -638,7 +663,7 @@ function drawBubbles(t, animate) {
     return b;
   }, (update) => update, (exit) => {
     if (!animate) return exit.remove();
-    exit.attr("class", "bub-gone").style("pointer-events", "none")
+    exit.classed("gone", true).style("pointer-events", "none")
       .transition().duration(450).style("opacity", 0).remove();
   });
   sel.classed("on", (c) => c.items.some((q) => picked.has(q.p.lab))).attr("transform", (c) => `translate(${c.x},${c.y})`)
@@ -653,6 +678,7 @@ function drawBubbles(t, animate) {
 
 let current = null;
 function select(k, fromHash) {
+  if (EMBED && k) return;
   if (k && !COUNTRY[k]) k = null;
   current = k;
   lastPlace = null; // the panel is about to show a country or the overview, not a lab
@@ -661,7 +687,7 @@ function select(k, fromHash) {
   d3.selectAll(".focus-c, .other-c").classed("on", (d) => d.id === id);
   k ? renderCountry(COUNTRY[k]) : layerOn ? renderLayerIntro() : renderIntro();
   focusOn(id, true);
-  if (!fromHash) history.replaceState(null, "", k ? "#" + k : layerOn ? whereHash() : location.pathname + location.search);
+  if (!fromHash) setHash(k ? "#" + k : layerOn ? whereHash() : location.pathname + location.search);
   if (k && matchMedia("(max-width:1080px)").matches) panel.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
@@ -757,7 +783,7 @@ function draw() {
   const zoom = d3.zoom().scaleExtent([1, 40]).translateExtent([[0, 0], [W, H]])
     // Drag to pan. Ctrl/pinch-wheel zooms; with "Where AI comes from" on, plain scrolling and touch
     // zoom the map too, so people can explore. Otherwise scrolling and swipes scroll the page.
-    .filter((e) => (layerOn || (e.type !== "wheel" || e.ctrlKey) && !e.type.startsWith("touch")) && e.type !== "dblclick" && !e.button)
+    .filter((e) => ((layerOn && !EMBED) || (e.type !== "wheel" || e.ctrlKey) && !e.type.startsWith("touch")) && e.type !== "dblclick" && !e.button)
     .on("zoom", (e) => {
       const t = e.transform;
       gz.attr("transform", t);
@@ -802,11 +828,20 @@ const fromHash = () => {
   if (/^where(-then|-now)?$/.test(h)) { setLayer(true, true); select(null, true); setPeriod(h.slice(6) || "all", true); }
   else select(h || null, true);
 };
-addEventListener("hashchange", fromHash);
+if (!EMBED) addEventListener("hashchange", fromHash);
 addEventListener("keydown", (e) => { if (e.key === "Escape" && (current || d3.zoomTransform(svg.node()).k > 1.05)) select(null); });
 document.getElementById("zIn").addEventListener("click", () => svg.transition().duration(350).call(view.zoom.scaleBy, 1.8));
 document.getElementById("zOut").addEventListener("click", () => svg.transition().duration(350).call(view.zoom.scaleBy, 1 / 1.8));
-fromHash();
+if (EMBED) {
+  document.getElementById("ehint").textContent = "Drag to move · + and − to zoom · click a circle";
+  setPeriod(new URLSearchParams(location.search).get("period") || "now", true); // before the layer is on, so the first draw doesn't animate
+  setLayer(true, true);
+  // tell the story page our height, so the iframe never needs a scrollbar
+  const id = new URLSearchParams(location.search).get("id");
+  const report = () => parent.postMessage({ type: "who-builds:height", id, height: document.querySelector(".wrap").getBoundingClientRect().height }, "*");
+  new ResizeObserver(report).observe(document.querySelector(".wrap"));
+  report();
+} else fromHash();
 </script>
 </body>
 </html>

@@ -468,3 +468,14 @@ main { padding-bottom: 1rem; }
 .data-stat .text { margin: 0; }
 .data-stat .fig-src { grid-column: 1 / -1; }
 @media (max-width: 640px) { .data-stat { grid-template-columns: 1fr; } }
+
+/* Frame 4: space between the lab bubbles and the embedded map */
+#mapFig { margin-top: 3.5rem; }
+.fig-link { flex: none; align-self: center; display: inline-flex; align-items: center; gap: .45rem; padding: .55rem 1rem; border-radius: 999px;
+  background: #ffe600; color: #0b1530; font-weight: 700; font-size: .95rem; text-decoration: none; white-space: nowrap;
+  box-shadow: 0 0 0 0 rgba(255, 230, 0, .35); transition: box-shadow .2s, transform .2s; }
+.fig-link:hover, .fig-link:focus-visible { box-shadow: 0 0 0 5px rgba(255, 230, 0, .22); transform: translateY(-1px); }
+@media (max-width: 640px) { .fig-link { align-self: flex-start; } }
+#mapFig .fig-head-row { flex-wrap: nowrap; align-items: center; }
+#mapFig .fig-head-row > span:first-child { flex: 1 1 0; min-width: 0; }
+@media (max-width: 640px) { #mapFig .fig-head-row { flex-wrap: wrap; } }
